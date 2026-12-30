@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>SignFuture</title>
+<meta name="theme-color" content="#070b12">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.png">
+<link rel="apple-touch-icon" href="/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -17,7 +21,7 @@ body.light{
   --bg:#f0f4f8;--surface:#ffffff;--border:rgba(0,0,0,.1);
 }
 body.light,body.light #app{color:#0d1422;}
-body.light body::before{opacity:.012;}
+body.light::before{opacity:.012;}
 body.light #cur{background:#0d1422;}
 body.light #curR{border-color:rgba(0,0,0,.25);}
 body.light .orb{opacity:.045!important;}
@@ -25,19 +29,20 @@ body.light .orb{opacity:.045!important;}
 /* ── TRANSITIONS ── */
 body,body *{transition-property:background,background-color,color,border-color,box-shadow,opacity;transition-duration:.25s;transition-timing-function:ease;}
 /* keep animation-heavy or layout props fast */
-.view,.nav-item,.tool-card,.btn,.back-btn,.modal-backdrop,.modal-sheet,.dev-panel,.lang-picker-overlay{transition:none;}
+.view,.nav-item,.tool-card,.btn,.back-btn,.modal-backdrop,.modal-sheet,.dev-panel{transition:none;}
 .view{transition:transform .38s cubic-bezier(.4,0,.2,1),opacity .3s ease;}
 .tool-card{transition:transform .22s,border-color .25s,box-shadow .25s,background .25s;}
 .btn{transition:transform .18s,box-shadow .18s,opacity .18s,background .25s;}
-.lang-picker-overlay{transition:opacity .25s,visibility .25s;}
 
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;}
 html,body{height:100%;overflow:hidden;}
-body{background:var(--bg);color:#fff;font-family:'DM Sans',sans-serif;font-size:var(--fs);-webkit-font-smoothing:antialiased;cursor:none;}
+body{background:var(--bg);color:#fff;font-family:'DM Sans',sans-serif;font-size:var(--fs);-webkit-font-smoothing:antialiased;}
 textarea,input[type=text]{user-select:text!important;-webkit-user-select:text!important;}
 .sel{user-select:text!important;-webkit-user-select:text!important;}
 #cur{position:fixed;top:0;left:0;pointer-events:none;z-index:9999;width:10px;height:10px;background:#fff;border-radius:50%;transform:translate(-50%,-50%);mix-blend-mode:difference;transition:width .15s,height .15s;}
 #curR{position:fixed;top:0;left:0;pointer-events:none;z-index:9998;width:32px;height:32px;border:1px solid rgba(255,255,255,.3);border-radius:50%;transform:translate(-50%,-50%);transition:width .3s,height .3s,opacity .3s;opacity:.4;}
+@media (pointer:fine){body{cursor:none;}}
+@media (pointer:coarse),(hover:none){#cur,#curR{display:none;}}
 .orbs{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
 .orb{position:absolute;border-radius:50%;filter:blur(90px);animation:orbf linear infinite;}
 .o1{width:600px;height:600px;background:#00ddb8;opacity:.07;top:-250px;left:-200px;animation-duration:26s;}
@@ -47,7 +52,7 @@ textarea,input[type=text]{user-select:text!important;-webkit-user-select:text!im
 body::before{content:'';position:fixed;inset:0;z-index:1;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.025;}
 #app{position:relative;z-index:2;width:100%;height:100%;display:flex;flex-direction:column;}
 .views{flex:1;overflow:hidden;position:relative;}
-.view{position:absolute;inset:0;overflow-y:auto;padding-bottom:calc(var(--nav-h)+ 20px);transform:translateX(100%);opacity:0;transition:transform .38s cubic-bezier(.4,0,.2,1),opacity .3s ease;pointer-events:none;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+.view{position:absolute;inset:0;overflow-y:auto;padding-bottom:calc(var(--nav-h) + 20px);transform:translateX(100%);opacity:0;transition:transform .38s cubic-bezier(.4,0,.2,1),opacity .3s ease;pointer-events:none;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
 .view::-webkit-scrollbar{width:4px;}
 .view::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
 .view.active{transform:translateX(0);opacity:1;pointer-events:all;}
@@ -255,51 +260,6 @@ body.light .fb-done-card{background:#fff;border-color:rgba(0,0,0,.1);}
 body.light .fb-done-title{color:#0d1422;}
 body.light .fb-done-note{color:rgba(0,0,0,.5);}
 
-/* ── LANG PICKER OVERLAY ── */
-.lang-picker-overlay{
-  position:fixed;inset:0;z-index:700;
-  background:rgba(7,11,18,.75);backdrop-filter:blur(14px);
-  display:flex;align-items:flex-end;justify-content:center;
-  padding:0 0 calc(var(--nav-h) + 16px);
-  visibility:hidden;opacity:0;
-  transition:opacity .25s,visibility .25s;
-}
-.lang-picker-overlay.show{visibility:visible;opacity:1;}
-.lang-picker-overlay.show #lang-picker{transform:translateY(0);}
-#lang-picker{
-  background:#0f1827;border:1px solid rgba(255,255,255,.14);
-  border-radius:24px 24px 20px 20px;padding:28px 24px 24px;
-  width:100%;max-width:480px;
-  transform:translateY(40px);
-  transition:transform .32s cubic-bezier(.22,1,.36,1);
-  box-shadow:0 -4px 40px rgba(0,0,0,.5);
-}
-body.light #lang-picker{background:#ffffff;border-color:rgba(0,0,0,.12);box-shadow:0 -4px 40px rgba(0,0,0,.15);}
-.lang-picker-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#fff;text-align:center;margin-bottom:6px;}
-.lang-picker-sub{font-size:14px;color:rgba(255,255,255,.6);text-align:center;margin-bottom:22px;font-weight:500;}
-body.light .lang-picker-title{color:#0d1422;}
-body.light .lang-picker-sub{color:rgba(0,0,0,.5);}
-.lang-picker-grid{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
-.lang-picker-option{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:16px;border:2px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);cursor:pointer;transition:background .2s,border-color .2s,transform .15s;}
-.lang-picker-option:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);transform:translateY(-1px);}
-.lang-picker-option.active-asl{border-color:rgba(0,245,206,.6);background:rgba(0,245,206,.1);}
-.lang-picker-option.active-lse{border-color:rgba(255,184,63,.6);background:rgba(255,184,63,.1);}
-body.light .lang-picker-option{border-color:rgba(0,0,0,.1);background:rgba(0,0,0,.04);color:#0d1422;}
-body.light .lang-picker-option:hover{background:rgba(0,0,0,.08);border-color:rgba(0,0,0,.22);}
-.lang-picker-flag{font-size:28px;line-height:1;}
-.lang-picker-info{flex:1;}
-.lang-picker-name{font-size:17px;font-weight:700;color:#fff;margin-bottom:2px;}
-.lang-picker-desc{font-size:13px;color:rgba(255,255,255,.55);font-weight:500;}
-body.light .lang-picker-name{color:#0d1422;}
-body.light .lang-picker-desc{color:rgba(0,0,0,.5);}
-.lang-picker-check{font-size:20px;flex-shrink:0;}
-.lang-picker-cancel{width:100%;padding:14px;border-radius:13px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;cursor:pointer;border:2px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:rgba(255,255,255,.8);transition:background .2s,border-color .2s;}
-.lang-picker-cancel:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.38);}
-body.light .lang-picker-cancel{border-color:rgba(0,0,0,.15);background:rgba(0,0,0,.05);color:rgba(0,0,0,.7);}
-body.light .lang-picker-cancel:hover{background:rgba(0,0,0,.1);border-color:rgba(0,0,0,.25);}
-.lang-btn{padding:8px 16px;border-radius:10px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:rgba(255,255,255,.7);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:background .2s,border-color .2s,color .2s;}
-.lang-btn.active{background:rgba(0,245,206,.18);border-color:rgba(0,245,206,.6);color:#fff;}
-.lang-btn:hover:not(.active){background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.4);}
 /* CREDITS */
 .credits-person{font-size:14px;color:var(--violet);font-weight:600;margin-top:2px;}
 /* MIC TEST */
@@ -324,7 +284,7 @@ body.light .lang-picker-cancel:hover{background:rgba(0,0,0,.1);border-color:rgba
 .mic-status{font-size:13px;font-weight:600;color:rgba(255,255,255,.55);margin-top:10px;min-height:20px;text-align:center;line-height:1.45;}
 .mic-status.active{color:var(--violet);}
 /* ERROR MODAL */
-.modal-backdrop{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:0 0 calc(var(--nav-h)+ 16px);opacity:0;pointer-events:none;transition:opacity .28s ease;}
+.modal-backdrop{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:0 0 calc(var(--nav-h) + 16px);opacity:0;pointer-events:none;transition:opacity .28s ease;}
 .modal-backdrop.show{opacity:1;pointer-events:all;}
 .modal-sheet{background:#0f1827;border:1px solid rgba(255,255,255,.14);border-radius:24px 24px 20px 20px;padding:28px 24px 24px;width:100%;max-width:480px;transform:translateY(32px);transition:transform .32s cubic-bezier(.22,1,.36,1);box-shadow:0 -4px 40px rgba(0,0,0,.5);}
 .modal-backdrop.show .modal-sheet{transform:translateY(0);}
@@ -338,7 +298,7 @@ body.light .lang-picker-cancel:hover{background:rgba(0,0,0,.1);border-color:rgba
 .modal-btn-dismiss:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.4);}
 
 /* ═══════════════════════════ DEV PANEL ═══════════════════════════ */
-.dev-fab{position:fixed;bottom:calc(var(--nav-h)+ 14px);left:14px;z-index:300;
+.dev-fab{position:fixed;bottom:calc(var(--nav-h) + 14px);left:14px;z-index:300;
   width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);
   background:rgba(15,24,39,.85);backdrop-filter:blur(12px);
   display:flex;align-items:center;justify-content:center;font-size:20px;
@@ -411,10 +371,9 @@ body.light .lang-picker-cancel:hover{background:rgba(0,0,0,.1);border-color:rgba
   border-radius:100px;font-size:11px;font-weight:700;letter-spacing:.08em;
   border:1px solid;transition:background .3s,border-color .3s,color .3s;}
 .lmp-asl{background:rgba(0,245,206,.12);border-color:rgba(0,245,206,.4);color:var(--teal);}
-.lmp-lse{background:rgba(255,184,63,.12);border-color:rgba(255,184,63,.4);color:var(--amber);}
+.lmp-off{background:rgba(255,122,170,.12);border-color:rgba(255,122,170,.4);color:var(--rose);}
 .lmp-dot{width:5px;height:5px;border-radius:50%;animation:pdot 2s infinite;}
 .lmp-dot-asl{background:var(--teal);}
-.lmp-dot-lse{background:var(--amber);}
 .model-status-row{display:flex;align-items:center;justify-content:space-between;
   padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.06);}
 .model-status-label{font-size:14px;font-weight:700;color:#fff;}
@@ -424,25 +383,6 @@ body.light .lang-picker-cancel:hover{background:rgba(0,0,0,.1);border-color:rgba
 .mb-ready{color:#00e5a0;border-color:rgba(0,229,160,.4);background:rgba(0,229,160,.1);}
 .mb-missing{color:#ff7aaa;border-color:rgba(255,122,170,.4);background:rgba(255,122,170,.1);}
 .mb-active{color:#fff;border-color:rgba(196,170,255,.6);background:rgba(196,170,255,.18);}
-/* ── Dev sub-tabs (ASL / LSE inside Train tab) ── */
-.dev-subtabs{display:flex;gap:6px;margin-bottom:12px;}
-.dev-subtab{flex:1;padding:10px 4px;text-align:center;font-size:13px;font-weight:700;
-  color:rgba(255,255,255,.5);cursor:pointer;border-radius:10px;
-  border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);
-  transition:background .2s,border-color .2s,color .2s;}
-.dev-subtab.active-asl{background:rgba(0,245,206,.14);border-color:rgba(0,245,206,.4);color:var(--teal);}
-.dev-subtab.active-lse{background:rgba(255,184,63,.14);border-color:rgba(255,184,63,.4);color:var(--amber);}
-/* ── Switch-language loading overlay ── */
-.lang-switching{position:fixed;inset:0;z-index:600;
-  background:rgba(7,11,18,.82);backdrop-filter:blur(8px);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:14px;opacity:0;pointer-events:none;transition:opacity .25s;}
-.lang-switching.show{opacity:1;pointer-events:all;}
-.lang-switching-spinner{width:44px;height:44px;border-radius:50%;
-  border:3px solid rgba(255,255,255,.15);border-top-color:#fff;
-  animation:spin .7s linear infinite;}
-@keyframes spin{to{transform:rotate(360deg)}}
-.lang-switching-msg{font-size:15px;font-weight:700;color:#fff;}
 
 @keyframes fup{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
 
@@ -519,7 +459,6 @@ body.light .lang-picker-cancel:hover{background:rgba(0,0,0,.1);border-color:rgba
         </div>
         <div style="display:flex;align-items:center;gap:10px;">
           <button class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleTheme()" aria-label="Toggle theme" title="Toggle light/dark">🌙</button>
-          <button class="theme-toggle-btn" id="lang-picker-btn" onclick="openLangPicker()" aria-label="Change sign language" title="Choose language" style="font-size:15px;font-weight:700;font-family:'DM Sans',sans-serif;">🌐</button>
         </div>
       </div>
       <div style="padding:20px 20px 16px;text-align:center;">
@@ -539,7 +478,7 @@ body.light .lang-picker-cancel:hover{background:rgba(0,0,0,.1);border-color:rgba
       <div style="padding:14px 16px 6px;">
         <button class="home-settings-btn" onclick="nav('settings')">
           <div style="width:52px;height:52px;border-radius:14px;background:rgba(196,170,255,.18);border:1px solid rgba(196,170,255,.38);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;">⚙️</div>
-          <div style="flex:1;text-align:left;"><div style="font-size:18px;font-weight:700;color:#fff;margin-bottom:3px;">Settings</div><div style="font-size:13px;color:rgba(255,255,255,.72);font-weight:500;">Language · Font size · Volume · Mic test</div></div>
+          <div style="flex:1;text-align:left;"><div style="font-size:18px;font-weight:700;color:#fff;margin-bottom:3px;">Settings</div><div style="font-size:13px;color:rgba(255,255,255,.72);font-weight:500;">AI model · Font size · Volume · Mic test</div></div>
           <span style="font-size:24px;color:var(--violet);">›</span>
         </button>
       </div>
@@ -660,7 +599,7 @@ body.light .lang-picker-cancel:hover{background:rgba(0,0,0,.1);border-color:rgba
         </div>
         <div id="learn-no-model" style="display:none;padding:0 16px 12px;">
           <div style="background:rgba(255,184,63,.08);border:1px solid rgba(255,184,63,.3);border-radius:12px;padding:14px;font-size:14px;color:rgba(255,255,255,.75);line-height:1.5;">
-            ⚠️ <strong style="color:#ffb83f;">Model not trained yet.</strong> Go to Dev Panel → Train tab to record signs and train the AI first.
+            ⚠️ <strong style="color:#ffb83f;">The AI model is not loaded on the server.</strong> You can still watch the clips; scoring needs the model (see Dev Panel → Diagnostics).
           </div>
         </div>
         <div class="learn-sign-grid" id="learn-sign-grid"></div>
@@ -734,21 +673,12 @@ body.light .lang-picker-cancel:hover{background:rgba(0,0,0,.1);border-color:rgba
         <div class="settings-section-title">Display</div>
         <div class="settings-card">
           <div class="setting-row">
-            <div class="setting-icon si-teal">🌐</div>
+            <div class="setting-icon si-teal">🤟</div>
             <div class="setting-info">
-              <div class="setting-label">Language &amp; AI Model</div>
-              <div class="setting-desc">Switches translation language and loads the matching AI model on the server</div>
-              <div style="margin-top:8px;" id="settings-model-status">
-                <span class="lang-model-pill lmp-asl" id="active-lang-pill">
-                  <span class="lmp-dot lmp-dot-asl"></span>
-                  <span id="active-lang-text">ASL — English</span>
-                </span>
-              </div>
-            </div>
-            <div class="setting-control">
-              <div class="lang-toggle">
-                <button class="lang-btn active" id="lang-en" onclick="switchLang('asl')">🇺🇸 ASL</button>
-                <button class="lang-btn" id="lang-es" onclick="switchLang('lse')">🇪🇸 LSE</button>
+              <div class="setting-label">AI Model</div>
+              <div class="setting-desc">American Sign Language · recognises 99 everyday words</div>
+              <div style="margin-top:8px;">
+                <span class="lang-model-pill lmp-asl"><span class="lmp-dot lmp-dot-asl"></span><span id="settings-model-text">Checking…</span></span>
               </div>
             </div>
           </div>
@@ -876,7 +806,7 @@ body.light .lang-picker-cancel:hover{background:rgba(0,0,0,.1);border-color:rgba
           <div class="fb-pred-word" id="fb-pred-word">—</div>
           <div class="fb-pred-conf" id="fb-pred-conf"></div>
         </div>
-        <div style="margin:0 16px 10px;font-size:16px;font-weight:600;color:#fff;">Was the AI correct?</div>
+        <div style="margin:0 16px 10px;font-size:16px;font-weight:600;color:#fff;" id="fb-question">Was the AI correct?</div>
         <div style="padding:0 16px;display:flex;flex-direction:column;gap:8px;" id="fb-yn-area">
           <button class="btn" style="background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.35);color:#4ade80;" onclick="fbConfirmYes()">✓ Yes — correct</button>
           <button class="btn btn-stop" onclick="fbShowCorrection()">✗ No — select the right sign</button>
@@ -887,6 +817,9 @@ body.light .lang-picker-cancel:hover{background:rgba(0,0,0,.1);border-color:rgba
           <div style="font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:10px;">Select the correct sign</div>
           <div class="fb-correction-grid" id="fb-correction-grid"></div>
           <button class="btn btn-stop" style="margin-bottom:8px;" onclick="fbHideCorrection()">← Back</button>
+        </div>
+        <div id="fb-noresult-area" style="display:none;padding:0 16px;">
+          <button class="btn btn-violet" onclick="fbRecordAgain()">↺ Record again</button>
         </div>
       </div>
 
@@ -930,8 +863,8 @@ body.light .lang-picker-cancel:hover{background:rgba(0,0,0,.1);border-color:rgba
   </div>
   <div class="dev-tabs">
     <div class="dev-tab active" id="dt-diag"  onclick="devTab('diag')">🔍 Diagnostics</div>
-    <div class="dev-tab"        id="dt-lang"  onclick="devTab('lang')">🌐 Language</div>
-    <div class="dev-tab"        id="dt-train" onclick="devTab('train')">🧠 Train</div>
+    <div class="dev-tab"        id="dt-ai"    onclick="devTab('ai')">🧠 Model</div>
+    <div class="dev-tab"        id="dt-train" onclick="devTab('train')">🎥 Train</div>
   </div>
 
   <!-- DIAGNOSTICS TAB -->
@@ -968,105 +901,63 @@ body.light .lang-picker-cancel:hover{background:rgba(0,0,0,.1);border-color:rgba
       <div style="flex:1"><div class="diag-label">Audio→Sign round-trip</div><div class="diag-detail" id="dd-a2s">Sends a known clip word → server → clip URLs back</div></div>
       <span class="diag-badge diag-skip" id="db-a2s">—</span>
     </div>
-    <div class="diag-row" id="dr-model-asl">
-      <span class="diag-icon">🇺🇸</span>
-      <div style="flex:1"><div class="diag-label">ASL model</div><div class="diag-detail" id="dd-model-asl">—</div></div>
-      <span class="diag-badge diag-skip" id="db-model-asl">—</span>
-    </div>
-    <div class="diag-row" id="dr-model-lse">
-      <span class="diag-icon">🇪🇸</span>
-      <div style="flex:1"><div class="diag-label">LSE model</div><div class="diag-detail" id="dd-model-lse">—</div></div>
-      <span class="diag-badge diag-skip" id="db-model-lse">—</span>
+    <div class="diag-row" id="dr-model">
+      <span class="diag-icon">🤟</span>
+      <div style="flex:1"><div class="diag-label">ASL recognition model</div><div class="diag-detail" id="dd-model">—</div></div>
+      <span class="diag-badge diag-skip" id="db-model">—</span>
     </div>
     <button class="btn btn-violet" onclick="diagRunAll()" id="diag-run-btn" style="margin-top:4px;">▶ Run All Tests</button>
     <div style="font-size:12px;color:rgba(255,255,255,.4);text-align:center;padding-bottom:4px;" id="diag-summary">Press "Run All Tests" to begin</div>
   </div>
 
-  <!-- LANGUAGE TAB -->
-  <div class="dev-body" id="db-lang" style="display:none;">
-    <div class="dev-section-label">Active model</div>
+  <!-- MODEL TAB -->
+  <div class="dev-body" id="db-ai" style="display:none;">
+    <div class="dev-section-label">Recognition model</div>
     <div class="dev-card" style="padding:0;overflow:hidden;">
-      <div class="model-status-row" id="lang-asl-row">
+      <div class="model-status-row" style="border-bottom:none;">
         <div>
-          <div class="model-status-label">🇺🇸 ASL — English</div>
-          <div class="model-status-sub" id="lang-asl-sub">Checking…</div>
+          <div class="model-status-label">🇺🇸 ASL — 99 words</div>
+          <div class="model-status-sub" id="model-sub">Checking…</div>
         </div>
-        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
-          <span class="model-badge" id="lang-asl-badge">—</span>
-          <button class="btn btn-teal" id="lang-asl-btn"
-            onclick="switchLang('asl')"
-            style="padding:8px 18px;font-size:13px;width:auto;">
-            Activate ASL
-          </button>
-        </div>
-      </div>
-      <div class="model-status-row" id="lang-lse-row" style="border-bottom:none;">
-        <div>
-          <div class="model-status-label">🇪🇸 LSE — Spanish</div>
-          <div class="model-status-sub" id="lang-lse-sub">Checking…</div>
-        </div>
-        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
-          <span class="model-badge" id="lang-lse-badge">—</span>
-          <button class="btn btn-amber" id="lang-lse-btn"
-            onclick="switchLang('lse')"
-            style="padding:8px 18px;font-size:13px;width:auto;">
-            Activate LSE
-          </button>
-        </div>
+        <span class="model-badge" id="model-badge">—</span>
       </div>
     </div>
-    <div class="dev-section-label" style="margin-top:4px;">Training data on server</div>
-    <div class="dev-card" style="padding:0;overflow:hidden;">
-      <div style="padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.06);">
-        <div style="font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin-bottom:8px;">ASL Samples</div>
-        <div class="sign-grid" id="lang-asl-samples">
-          <span style="font-size:13px;color:rgba(255,255,255,.4);">Loading…</span>
-        </div>
-      </div>
-      <div style="padding:12px 16px;">
-        <div style="font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:8px;">LSE Samples</div>
-        <div class="sign-grid" id="lang-lse-samples">
-          <span style="font-size:13px;color:rgba(255,255,255,.4);">Loading…</span>
-        </div>
-      </div>
+    <div class="dev-card" style="font-size:13px;color:rgba(255,255,255,.65);line-height:1.6;">
+      A keypoint model (MediaPipe Holistic landmarks) and an I3D video model, averaged:
+      <strong style="color:#fff;">94%</strong> correct on signers it never saw (ASL Citizen, WLASL, MS-ASL).
+      Fine-tuning on your recordings changes only the keypoint half.
     </div>
-    <button class="btn btn-violet" onclick="langTabRefresh()" style="margin-top:4px;">↻ Refresh Status</button>
+    <div class="dev-section-label" style="margin-top:4px;">Stored recordings</div>
+    <div class="dev-card">
+      <div class="sign-grid" id="model-samples"><span style="font-size:13px;color:rgba(255,255,255,.4);">Loading…</span></div>
+      <div id="model-pending" style="font-size:12px;color:rgba(255,255,255,.5);margin-top:10px;"></div>
+    </div>
+    <div class="dev-section-label" style="margin-top:4px;">Words the model knows</div>
+    <div class="dev-card"><div class="sign-grid" id="model-words"></div></div>
+    <button class="btn btn-violet" onclick="modelTabRefresh()" style="margin-top:4px;">↻ Refresh Status</button>
   </div>
 
   <!-- TRAIN TAB -->
   <div class="dev-body" id="db-train" style="display:none;">
-    <!-- Train language selector -->
-    <div class="dev-subtabs">
-      <div class="dev-subtab active-asl" id="tst-asl" onclick="setTrainLang('asl')">🇺🇸 Training ASL</div>
-      <div class="dev-subtab" id="tst-lse" onclick="setTrainLang('lse')">🇪🇸 Training LSE</div>
-    </div>
-    <div class="dev-card" style="padding:10px 14px;margin-bottom:0;">
-      <div style="font-size:12px;font-weight:700;color:rgba(255,255,255,.5);margin-bottom:4px;">Currently collecting for:</div>
-      <div style="display:flex;align-items:center;gap:8px;">
-        <span class="lang-model-pill lmp-asl" id="train-lang-pill">
-          <span class="lmp-dot lmp-dot-asl"></span>
-          <span id="train-lang-text">ASL — English</span>
-        </span>
-        <span style="font-size:12px;color:rgba(255,255,255,.4);">Recordings are sent to this model</span>
-      </div>
-    </div>
-    <!-- Step 1: label -->
+    <!-- Step 1: word -->
     <div class="dev-card">
-      <div class="dev-section-label">Step 1 — Enter sign label</div>
-      <label for="train-label" class="sr-only">Sign label</label>
-      <input class="dev-input" id="train-label" aria-label="Sign label" placeholder='e.g. "hello" or "thank you"' style="margin-top:6px;">
+      <div class="dev-section-label">Step 1 — Pick the word</div>
+      <input class="dev-input" id="train-label" list="train-words" aria-label="Word to record" placeholder='Start typing, e.g. "hello" or "thank you"' style="margin-top:6px;">
+      <datalist id="train-words"></datalist>
+      <div style="font-size:12px;color:rgba(255,255,255,.45);margin-top:6px;">Only the 99 words the model knows can be trained.</div>
     </div>
     <!-- Step 2: record -->
     <div class="dev-card">
-      <div class="dev-section-label">Step 2 — Record samples (30 reps)</div>
+      <div class="dev-section-label">Step 2 — Record the sign</div>
       <div style="font-size:13px;color:rgba(255,255,255,.6);margin-bottom:10px;line-height:1.5;">
-        Click <strong style="color:#fff;">Start Recording</strong>, perform the sign clearly and repeatedly. Stop when the bar fills.
+        Press <strong style="color:#fff;">Start</strong>, sign the word <strong style="color:#fff;">once</strong>, press <strong style="color:#fff;">Stop</strong>.
+        Each recording is one sample: record 5–10 per word, moving a little between takes. Recording stops by itself after 10 s.
       </div>
       <div style="background:#000;border-radius:10px;overflow:hidden;aspect-ratio:16/9;position:relative;margin-bottom:10px;">
         <video id="train-vid" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover;"></video>
         <div style="position:absolute;bottom:8px;left:8px;right:8px;">
           <div class="rec-progress"><div class="rec-progress-fill" id="rec-fill"></div></div>
-          <div style="font-size:12px;font-weight:700;color:#fff;text-align:center;" id="rec-count">0 frames captured</div>
+          <div style="font-size:12px;font-weight:700;color:#fff;text-align:center;" id="rec-count">0.0 s</div>
         </div>
       </div>
       <div style="display:flex;gap:8px;">
@@ -1075,44 +966,29 @@ body.light .lang-picker-cancel:hover{background:rgba(0,0,0,.1);border-color:rgba
       </div>
       <div class="diag-row" style="margin-top:10px;padding:10px 12px;" id="rec-status-row">
         <span class="diag-icon">💾</span>
-        <div style="flex:1"><div class="diag-label" style="font-size:13px;" id="rec-status">Ready — enter label and start recording.</div></div>
+        <div style="flex:1"><div class="diag-label" style="font-size:13px;" id="rec-status">Ready — pick a word and start recording.</div></div>
       </div>
     </div>
     <!-- Collected data -->
     <div class="dev-card">
-      <div class="dev-section-label" style="margin-bottom:8px;">Collected data <button onclick="trainLoadSamples()" style="background:none;border:none;cursor:pointer;color:var(--violet);font-size:12px;font-weight:700;font-family:'DM Sans',sans-serif;">↻ refresh</button></div>
+      <div class="dev-section-label" style="margin-bottom:8px;">Stored recordings <button onclick="trainLoadSamples()" style="background:none;border:none;cursor:pointer;color:var(--violet);font-size:12px;font-weight:700;font-family:'DM Sans',sans-serif;">↻ refresh</button></div>
       <div class="sign-grid" id="sample-grid">
         <span style="font-size:13px;color:rgba(255,255,255,.4);">Loading…</span>
       </div>
     </div>
-    <!-- Step 3: train -->
+    <!-- Step 3: fine-tune -->
     <div class="dev-card">
-      <div class="dev-section-label">Step 3 — Train the model</div>
+      <div class="dev-section-label">Step 3 — Fine-tune the AI</div>
       <div style="font-size:13px;color:rgba(255,255,255,.6);margin-bottom:12px;line-height:1.5;">
-        Needs at least <strong style="color:#fff;">2 different signs</strong> collected above. Training takes ~10–30s on the server and saves automatically.
+        Fine-tunes the keypoint model on every stored recording (from here and from AI Feedback),
+        mixed with the original training data so it doesn't forget other signers. The new model is
+        only kept if it stays as accurate on the original validation signers. Takes a few minutes.
+        <span id="auto-note"></span>
       </div>
-      <button class="btn btn-violet" onclick="trainStart()" id="train-btn">🧠 Train on My Recordings</button>
+      <button class="btn btn-violet" onclick="trainStart()" id="train-btn">🧠 Fine-tune on Recordings</button>
       <div class="train-progress-wrap" style="margin-top:12px;">
         <div class="train-bar-track"><div class="train-bar-fill" id="train-bar"></div></div>
         <div class="train-msg" id="train-msg">Idle</div>
-      </div>
-    </div>
-
-    <!-- Step 0: one-click setup -->
-    <div class="dev-card" style="border-color:rgba(0,245,206,.3);background:rgba(0,245,206,.04);">
-      <div class="dev-section-label" style="color:var(--teal);">🚀 One-click setup (first time)</div>
-      <div style="font-size:13px;color:rgba(255,255,255,.7);margin-bottom:12px;line-height:1.6;">
-        Downloads ~50 real ASL clips per sign from <strong style="color:#fff;">ASL Citizen</strong>
-        (Hugging Face, no account needed), extracts landmarks with MediaPipe,
-        and trains the model — all in one click. Takes 5–15 min depending on internet speed.
-        <br><br>
-        <strong style="color:#fff;">Run this once</strong>, then use "Train on My Recordings" above
-        to fine-tune on your own signing.
-      </div>
-      <button class="btn btn-teal" onclick="prepareStart()" id="prepare-btn">⬇ Download Dataset &amp; Train</button>
-      <div class="train-progress-wrap" style="margin-top:12px;">
-        <div class="train-bar-track"><div class="train-bar-fill" id="prepare-bar" style="background:linear-gradient(90deg,var(--teal),#00c0a0);"></div></div>
-        <div class="train-msg" id="prepare-msg">Idle — press button to start</div>
       </div>
     </div>
     <div style="height:8px;"></div>
@@ -1120,11 +996,6 @@ body.light .lang-picker-cancel:hover{background:rgba(0,0,0,.1);border-color:rgba
 </div>
 
 
-  <!-- LANGUAGE SWITCHING OVERLAY -->
-  <div class="lang-switching" id="lang-switching">
-    <div class="lang-switching-spinner"></div>
-    <div class="lang-switching-msg" id="lang-switching-msg">Switching language…</div>
-  </div>
   <!-- ERROR MODAL -->
   <div class="modal-backdrop" id="error-modal" onclick="modalDismiss(event)">
     <div class="modal-sheet">
@@ -1163,7 +1034,7 @@ function nav(id) {
   document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === id));
   current = id;
   if (id === 'learn') learnInit();
-  if (id === 'feedback') { fbRecordAgain(); fetch('/health').then(r=>r.json()).then(d=>{ fbLabels=(d.model_labels||[]).sort(); }).catch(()=>{}); }
+  if (id === 'feedback') { fbRecordAgain(); if (!modelWords.length) refreshHealth(); }
 }
 
 // ═══════════════════════════════
@@ -1194,522 +1065,98 @@ function resetSettings() {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// LANGUAGE + MODEL STATE
+// MODEL STATE — one ASL model on the server (99 words)
 // ═══════════════════════════════════════════════════════════════════════════════
+const SR_LANG = 'en-US';
+let modelWords = [];          // the words the model recognises (from /health)
+let _trainPollInterval = null;
 
-// Single source of truth for which language/model is active in the UI + server
-let _activeLang = 'asl';   // 'asl' | 'lse'
-let _trainLang  = 'asl';   // which language the train tab is currently targeting
-
-const LANG_META = {
-  asl: { label: 'ASL — English',  pill: 'lmp-asl', dot: 'lmp-dot-asl', btn: 'lang-en', sr: 'en-US', amber: false },
-  lse: { label: 'LSE — Spanish',  pill: 'lmp-lse', dot: 'lmp-dot-lse', btn: 'lang-es', sr: 'es-ES', amber: true  },
-};
-
-// ── Visual sync: update every UI element that reflects active lang ─────────────
-// ── Full bilingual string table ───────────────────────────────────────────────
-const UI_STRINGS = {
-  en: {
-    heroEyebrow:'Real-time translation', heroSub:'Choose a translation mode to get started.',
-    homeTip:'Use the tab bar below to switch tools instantly',
-    cardS2ATitle:'Sign → Audio',   cardS2ADesc:'Record signing, receive spoken audio',
-    cardA2STitle:'Audio → Sign',   cardA2SDesc:'Speak into mic, see sign language video',
-    cardT2STitle:'Text → Sign',    cardT2SDesc:'Type a message, watch it get signed',
-    cardS2TTitle:'Sign → Text',    cardS2TDesc:'Sign on camera, receive a transcription',
-    cardLearnTitle:'Learn Sign Language', cardLearnDesc:'Practise signs with AI feedback',
-    cardFBTitle:'AI Feedback',     cardFBDesc:'Record a sign — AI guesses, you train it',
-    settingsBtnTitle:'Settings',   settingsBtnSub:'Language · Font size · Volume · Mic test',
-    s2aTitle:'Sign to Audio', s2aSub:'Record your signing — hear the words spoken back.',
-    s2aStart:'▶ Start Recording',  s2aStop:'⏹ Stop & Send', s2aStatus:'Press Start to begin.',
-    s2aAudioLbl:'▶ Translated Audio',
-    a2sTitle:'Audio to Sign', a2sSub:'Speak — the browser recognises your words and shows the sign.',
-    a2sStart:'▶ Start Listening',  a2sStop:'⏹ Stop',
-    a2sStatus:'Press Start — speak clearly in English.',
-    a2sWaveLbl:'Microphone inactive', a2sHeardLbl:'Heard',
-    a2sOutputLbl:'Sign Language Output', a2sPh:'Video will appear here',
-    t2sTitle:'Text to Sign', t2sSub:'Type anything — watch it get signed.',
-    t2sPlaceholder:'Type something here… e.g. hello, thank you, how are you',
-    t2sOutputLbl:'Sign Language Output', t2sPh:'Video will appear here',
-    t2sBtn:'✨ Convert to Sign Language', t2sStatus:'Enter text and press Convert.',
-    t2sMsgLbl:'Your message',
-    s2tTitle:'Sign to Text', s2tSub:'Sign on camera — receive a written transcription.',
-    s2tTransLbl:'Transcription', s2tClearBtn:'Clear ✕',
-    s2tPh:'Your transcription will appear here…',
-    s2tStart:'▶ Start Recording', s2tStop:'⏹ Stop & Send', s2tStatus:'Press Start to begin.',
-    fbTitle:'AI Feedback', fbSub:'Record a sign — the AI guesses, then you confirm or correct it to train the model.',
-    fbStart:'▶ Start Recording', fbStop:'⏹ Stop & Analyse', fbStatus:'Press Start to record your sign.',
-    fbYes:'✓ Yes — correct', fbNo:'✗ No — select the right sign', fbAgain:'↺ Record again',
-    fbCorrectLbl:'Select the correct sign', fbBack:'← Back',
-    fbPredLbl:'AI recognised', fbDoneNote:'Model is retraining in background',
-    fbRecordAnother:'↺ Record Another Sign',
-    learnTitle:'Learn Sign Language', learnSub:'Pick a sign to practise. The AI will watch you and score your attempt.',
-    learnNoModel:'⚠️ Model not trained yet. Go to Dev Panel → Train tab to record signs and train the AI first.',
-    learnInstruction:'Now copy the sign for [SIGN]. Hold it clearly for 2–3 seconds, then press Stop.',
-    learnStart:'▶ Start Recording', learnStop:'⏹ Stop & Check', learnSkip:'Skip this sign →',
-    learnStatus:'Press Start to begin recording.',
-    learnMore:'🎓 Learn More Signs',
-    learnWatchLbl:'Watch the sign', learnAttemptLbl:'Your attempt',
-    settingsTitle:'Settings', settingsSub:'Personalise the app to suit your needs.',
-    fontPreviewLabel:'Text size preview',
-    fontPreviewText:'The quick brown fox jumps over the lazy dog. Record signing, receive audio.',
-    fontSizeLabel:'Font Size', fontSizeDesc:'Makes all text bigger or smaller',
-    volLabel:'Playback Volume', volDesc:'How loud the translated audio plays',
-    micLabel:'Mic Sensitivity', micDesc:'How strongly the waveform reacts',
-    langLabel:'Language & AI Model',
-    langDesc:'Switches translation language and loads the matching AI model on the server',
-    resetLabel:'Reset to Defaults', resetDesc:'Restore all settings to original values',
-    resetBtn:'Reset',
-    creditsLabel:'Credits', creditsDesc:'The team and tech behind SignFuture',
-    micTestTitle:'Test Your Microphone',
-    micTestDesc:'Press <strong style="color:#fff;">Start Test</strong>, speak normally and watch the level bar.',
-    micTestStart:'🎙️ Start Test', micTestStop:'⏹ Stop',
-    micTestStatus:'Ready — press Start Test to begin',
-    micSpeechPh:'Your words will appear here as you speak…',
-    micLevelLbl:'📶 Input Level', micWaveLbl:'〰️ Waveform',
-    micHearLbl:'💬 What I hear you saying', micHint:'Start the test to see levels',
-    backHome:'← Home', backSettings:'← Settings',
-    a2sInputStatus:'Press Start — speak clearly in English.',
-  },
-  es: {
-    heroEyebrow:'Traducción en tiempo real', heroSub:'Elige un modo de traducción para empezar.',
-    homeTip:'Usa la barra inferior para cambiar de herramienta',
-    cardS2ATitle:'Seña → Audio',   cardS2ADesc:'Graba tus señas y recibe audio hablado',
-    cardA2STitle:'Audio → Seña',   cardA2SDesc:'Habla al micrófono y ve la seña correspondiente',
-    cardT2STitle:'Texto → Seña',   cardT2SDesc:'Escribe un mensaje y mira cómo se signa',
-    cardS2TTitle:'Seña → Texto',   cardS2TDesc:'Signa frente a la cámara y recibe una transcripción',
-    cardLearnTitle:'Aprender LSE', cardLearnDesc:'Practica señas con retroalimentación de la IA',
-    cardFBTitle:'Retroalimentación', cardFBDesc:'Graba una seña — la IA adivina, tú la entrenas',
-    settingsBtnTitle:'Ajustes',    settingsBtnSub:'Idioma · Tamaño · Volumen · Prueba de micrófono',
-    s2aTitle:'Seña a Audio', s2aSub:'Graba tus señas — escucha las palabras en voz alta.',
-    s2aStart:'▶ Iniciar grabación', s2aStop:'⏹ Detener y enviar', s2aStatus:'Pulsa Iniciar para comenzar.',
-    s2aAudioLbl:'▶ Audio traducido',
-    a2sTitle:'Audio a Seña', a2sSub:'Habla — el navegador reconoce tus palabras y muestra la seña.',
-    a2sStart:'▶ Iniciar escucha', a2sStop:'⏹ Detener',
-    a2sStatus:'Pulsa Iniciar — habla claramente en español.',
-    a2sWaveLbl:'Micrófono inactivo', a2sHeardLbl:'Escuchado',
-    a2sOutputLbl:'Seña en LSE', a2sPh:'El vídeo aparecerá aquí',
-    t2sTitle:'Texto a Seña', t2sSub:'Escribe cualquier cosa — mírala signada.',
-    t2sPlaceholder:'Escribe algo aquí… ej: hola, gracias, cómo estás',
-    t2sOutputLbl:'Seña en LSE', t2sPh:'El vídeo aparecerá aquí',
-    t2sBtn:'✨ Convertir a lengua de signos', t2sStatus:'Escribe texto y pulsa Convertir.',
-    t2sMsgLbl:'Tu mensaje',
-    s2tTitle:'Seña a Texto', s2tSub:'Signa frente a la cámara — recibe una transcripción.',
-    s2tTransLbl:'Transcripción', s2tClearBtn:'Borrar ✕',
-    s2tPh:'Tu transcripción aparecerá aquí…',
-    s2tStart:'▶ Iniciar grabación', s2tStop:'⏹ Detener y enviar', s2tStatus:'Pulsa Iniciar para comenzar.',
-    fbTitle:'Retroalimentación IA', fbSub:'Graba una seña — la IA adivina, luego confirma o corrige para entrenarla.',
-    fbStart:'▶ Iniciar grabación', fbStop:'⏹ Detener y analizar', fbStatus:'Pulsa Iniciar para grabar tu seña.',
-    fbYes:'✓ Sí — correcto', fbNo:'✗ No — selecciona la seña correcta', fbAgain:'↺ Grabar de nuevo',
-    fbCorrectLbl:'Selecciona la seña correcta', fbBack:'← Volver',
-    fbPredLbl:'La IA reconoció', fbDoneNote:'El modelo está reentrenando en segundo plano',
-    fbRecordAnother:'↺ Grabar otra seña',
-    learnTitle:'Aprender LSE', learnSub:'Elige una seña para practicar. La IA te verá y puntuará tu intento.',
-    learnNoModel:'⚠️ Modelo no entrenado. Ve al Panel de Desarrollo → pestaña Entrenar para grabar señas y entrenar la IA.',
-    learnInstruction:'Ahora copia la seña para [SIGN]. Mantenla claramente 2–3 segundos y pulsa Detener.',
-    learnStart:'▶ Iniciar grabación', learnStop:'⏹ Detener y comprobar', learnSkip:'Saltar esta seña →',
-    learnStatus:'Pulsa Iniciar para comenzar a grabar.',
-    learnMore:'🎓 Aprender más señas',
-    learnWatchLbl:'Mira la seña', learnAttemptLbl:'Tu intento',
-    settingsTitle:'Ajustes', settingsSub:'Personaliza la app según tus preferencias.',
-    fontPreviewLabel:'Vista previa del tamaño',
-    fontPreviewText:'El veloz murciélago hindú comía feliz cardillo y kiwi. Graba señas, recibe audio.',
-    fontSizeLabel:'Tamaño de fuente', fontSizeDesc:'Hace el texto más grande o más pequeño',
-    volLabel:'Volumen de reproducción', volDesc:'Qué tan alto suena el audio traducido',
-    micLabel:'Sensibilidad del micrófono', micDesc:'Qué tan fuerte reacciona la forma de onda',
-    langLabel:'Idioma y modelo de IA',
-    langDesc:'Cambia el idioma de traducción y carga el modelo de IA correspondiente en el servidor',
-    resetLabel:'Restablecer valores', resetDesc:'Restaurar todos los ajustes originales',
-    resetBtn:'Restablecer',
-    creditsLabel:'Créditos', creditsDesc:'El equipo y la tecnología detrás de SignFuture',
-    micTestTitle:'Probar el micrófono',
-    micTestDesc:'Pulsa <strong style="color:#fff;">Iniciar prueba</strong>, habla con normalidad y observa la barra de nivel.',
-    micTestStart:'🎙️ Iniciar prueba', micTestStop:'⏹ Detener',
-    micTestStatus:'Listo — pulsa Iniciar prueba para empezar',
-    micSpeechPh:'Tus palabras aparecerán aquí mientras hablas…',
-    micLevelLbl:'📶 Nivel de entrada', micWaveLbl:'〰️ Forma de onda',
-    micHearLbl:'💬 Lo que escucho que dices', micHint:'Inicia la prueba para ver los niveles',
-    backHome:'← Inicio', backSettings:'← Ajustes',
-    a2sInputStatus:'Pulsa Iniciar — habla claramente en español.',
-  }
-};
-
-function _applyLangUI(lang) {
-  const m = LANG_META[lang];
-  if (!m) return;
-  const s = UI_STRINGS[lang === 'lse' ? 'es' : 'en'];
-  const isEs = lang === 'lse';
-  document.documentElement.lang = isEs ? 'es' : 'en';
-
-  // Settings toggle buttons
-  document.getElementById('lang-en').classList.toggle('active', lang === 'asl');
-  document.getElementById('lang-es').classList.toggle('active', lang === 'lse');
-
-  // Active lang pill in Settings
-  const pill = document.getElementById('active-lang-pill');
-  if (pill) {
-    pill.className = 'lang-model-pill ' + m.pill;
-    pill.querySelector('.lmp-dot').className = 'lmp-dot ' + m.dot;
-    document.getElementById('active-lang-text').textContent = m.label;
-  }
-
-  if (window.a2sRecog) a2sRecog.lang = m.sr;
-
-  const T = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
-  const P = (id, v) => { const e = document.getElementById(id); if (e) e.placeholder = v; };
-
-  // Hero
-  const eyebrow = document.querySelector('.hero-eyebrow');
-  if (eyebrow) eyebrow.innerHTML = '<span class="eyebrow-dot"></span> ' + s.heroEyebrow;
-  const heroSub = document.querySelector('.hero-sub');
-  if (heroSub) heroSub.textContent = s.heroSub;
-  const homeTipEl = document.querySelector('#view-home > p:last-of-type');
-  if (homeTipEl) homeTipEl.textContent = s.homeTip;
-
-  // Home tool cards — map by current text
-  document.querySelectorAll('.tool-card').forEach(card => {
-    const t = card.querySelector('.card-title');
-    const d = card.querySelector('.card-desc');
-    if (!t || !d) return;
-    const key = t.textContent.trim().replace(/\s+/g,' ');
-    const map = {
-      'Sign → Audio':[s.cardS2ATitle,s.cardS2ADesc],'Seña → Audio':[s.cardS2ATitle,s.cardS2ADesc],
-      'Audio → Sign':[s.cardA2STitle,s.cardA2SDesc],'Audio → Seña':[s.cardA2STitle,s.cardA2SDesc],
-      'Text → Sign':[s.cardT2STitle,s.cardT2SDesc],'Texto → Seña':[s.cardT2STitle,s.cardT2SDesc],
-      'Sign → Text':[s.cardS2TTitle,s.cardS2TDesc],'Seña → Texto':[s.cardS2TTitle,s.cardS2TDesc],
-      'Learn Sign Language':[s.cardLearnTitle,s.cardLearnDesc],'Aprender LSE':[s.cardLearnTitle,s.cardLearnDesc],
-      'AI Feedback':[s.cardFBTitle,s.cardFBDesc],'Retroalimentación':[s.cardFBTitle,s.cardFBDesc],
-    };
-    if (map[key]) { t.textContent = map[key][0]; d.textContent = map[key][1]; }
-  });
-
-  // Settings home button
-  const hsBtn = document.querySelector('.home-settings-btn');
-  if (hsBtn) {
-    const divs = hsBtn.querySelectorAll('div > div');
-    if (divs[0]) divs[0].textContent = s.settingsBtnTitle;
-    if (divs[1]) divs[1].textContent = s.settingsBtnSub;
-  }
-
-  // Back buttons
-  document.querySelectorAll('.back-btn').forEach(btn => {
-    const view = btn.closest('.view')?.id;
-    btn.textContent = (view === 'view-credits') ? s.backSettings : s.backHome;
-  });
-
-  // Sign → Audio
-  const s2aTitle = document.querySelector('#view-s2a .tool-title');
-  if (s2aTitle) s2aTitle.innerHTML = isEs ? '<span style="color:var(--teal)">Seña</span> a Audio' : '<span style="color:var(--teal)">Sign</span> to Audio';
-  const s2aSub = document.querySelector('#view-s2a .tool-sub'); if (s2aSub) s2aSub.textContent = s.s2aSub;
-  T('s2a-start', s.s2aStart); T('s2a-status', s.s2aStatus);
-  const s2aAudioLbl = document.querySelector('#s2a-audio .audio-lbl'); if (s2aAudioLbl) s2aAudioLbl.textContent = s.s2aAudioLbl;
-
-  // Audio → Sign
-  const a2sTitle = document.querySelector('#view-a2s .tool-title');
-  if (a2sTitle) a2sTitle.innerHTML = isEs ? '<span style="color:var(--amber)">Audio</span> a Seña' : '<span style="color:var(--amber)">Audio</span> to Sign';
-  const a2sSub = document.querySelector('#view-a2s .tool-sub'); if (a2sSub) a2sSub.textContent = s.a2sSub;
-  T('a2s-start', s.a2sStart); T('a2s-status', s.a2sStatus);
-  T('a2s-wave-lbl', s.a2sWaveLbl); T('a2s-ph', s.a2sPh);
-  document.querySelectorAll('#view-a2s .panel-label').forEach(el => {
-    const t = el.textContent.trim();
-    if (t==='Heard'||t==='Escuchado') el.textContent = s.a2sHeardLbl;
-    if (t==='Sign Language Output'||t==='Seña en LSE') el.textContent = s.a2sOutputLbl;
-  });
-
-  // Text → Sign
-  const t2sTitle = document.querySelector('#view-t2s .tool-title');
-  if (t2sTitle) t2sTitle.innerHTML = isEs ? '<span style="color:var(--violet)">Texto</span> a Seña' : '<span style="color:var(--violet)">Text</span> to Sign';
-  const t2sSub = document.querySelector('#view-t2s .tool-sub'); if (t2sSub) t2sSub.textContent = s.t2sSub;
-  P('t2s-input', s.t2sPlaceholder); T('t2s-send', s.t2sBtn); T('t2s-status', s.t2sStatus);
-  T('t2s-ph', s.t2sPh);
-  document.querySelectorAll('#view-t2s .panel-label').forEach(el => {
-    const t = el.textContent.trim();
-    if (t==='Your message'||t==='Tu mensaje') el.textContent = s.t2sMsgLbl;
-    if (t==='Sign Language Output'||t==='Seña en LSE') el.textContent = s.t2sOutputLbl;
-  });
-
-  // Sign → Text
-  const s2tTitle = document.querySelector('#view-s2t .tool-title');
-  if (s2tTitle) s2tTitle.innerHTML = isEs ? '<span style="color:var(--rose)">Seña</span> a Texto' : '<span style="color:var(--rose)">Sign</span> to Text';
-  const s2tSub = document.querySelector('#view-s2t .tool-sub'); if (s2tSub) s2tSub.textContent = s.s2tSub;
-  T('s2t-start', s.s2tStart); T('s2t-stop', s.s2tStop); T('s2t-status', s.s2tStatus);
-  const s2tOut = document.getElementById('s2t-out');
-  if (s2tOut && s2tOut.classList.contains('ph')) s2tOut.textContent = s.s2tPh;
-  const s2tClearBtn = document.querySelector('#view-s2t .clear-btn-sm'); if (s2tClearBtn) s2tClearBtn.textContent = s.s2tClearBtn;
-
-  // AI Feedback view
-  const fbTitle = document.querySelector('#view-feedback .tool-title');
-  if (fbTitle) fbTitle.innerHTML = isEs ? '<span style="color:var(--violet)">Retroalimentación</span> IA' : '<span style="color:var(--violet)">AI</span> Feedback';
-  const fbSub = document.querySelector('#view-feedback .tool-sub'); if (fbSub) fbSub.textContent = s.fbSub;
-  T('fb-start-btn', s.fbStart); T('fb-stop-btn', s.fbStop); T('fb-status', s.fbStatus);
-  const fbYesBtn = document.querySelector('#fb-yn-area .btn:first-child'); if (fbYesBtn) fbYesBtn.textContent = s.fbYes;
-  const fbNoBtn = document.querySelector('#fb-yn-area .btn-stop'); if (fbNoBtn) fbNoBtn.textContent = s.fbNo;
-  const fbAgainBtn = document.querySelector('#fb-yn-area .btn:last-child'); if (fbAgainBtn) fbAgainBtn.textContent = s.fbAgain;
-  T('fb-pred-label', s.fbPredLbl);
-  const fbDoneNote = document.getElementById('fb-done-note'); if (fbDoneNote && !fbDoneNote.dataset.custom) fbDoneNote.textContent = s.fbDoneNote;
-  const fbRecBtn = document.querySelector('#fb-done-screen .btn'); if (fbRecBtn) fbRecBtn.textContent = s.fbRecordAnother;
-  const fbCorrLbl = document.querySelector('#fb-correction-area > div'); if (fbCorrLbl) fbCorrLbl.textContent = s.fbCorrectLbl;
-  const fbBackBtn = document.querySelector('#fb-correction-area .btn-stop'); if (fbBackBtn) fbBackBtn.textContent = s.fbBack;
-
-  // Learn view
-  const learnTitle = document.querySelector('#view-learn .tool-title');
-  if (learnTitle) learnTitle.innerHTML = isEs ? '<span style="color:#4ade80">Aprender</span> LSE' : '<span style="color:#4ade80">Learn</span> Sign Language';
-  const learnSub = document.querySelector('#view-learn .tool-sub'); if (learnSub) learnSub.textContent = s.learnSub;
-  T('learn-start-btn', s.learnStart); T('learn-stop-btn', s.learnStop);
-  const learnSkipBtn = document.getElementById('learn-skip-btn'); if (learnSkipBtn) learnSkipBtn.textContent = s.learnSkip;
-  const learnNoModel = document.querySelector('#learn-no-model > div'); if (learnNoModel) learnNoModel.textContent = s.learnNoModel;
-  const learnMoreBtn = document.querySelector('#learn-complete .btn'); if (learnMoreBtn) learnMoreBtn.textContent = s.learnMore;
-  const learnWatchLbl = document.querySelector('#learn-practise p:first-of-type'); if (learnWatchLbl) learnWatchLbl.textContent = s.learnWatchLbl;
-  const learnAttemptLbl = document.querySelector('#learn-practise p:last-of-type'); if (learnAttemptLbl) learnAttemptLbl.textContent = s.learnAttemptLbl;
-
-  // Settings page
-  const stTitle = document.querySelector('#view-settings .tool-title'); if (stTitle) stTitle.textContent = s.settingsTitle;
-  const stSub = document.querySelector('#view-settings .tool-sub'); if (stSub) stSub.textContent = s.settingsSub;
-  const fpLabel = document.querySelector('.fs-preview-label'); if (fpLabel) fpLabel.textContent = s.fontPreviewLabel;
-  const fpText = document.getElementById('fs-preview-text'); if (fpText) fpText.textContent = s.fontPreviewText;
-  document.querySelectorAll('.setting-label').forEach(el => {
-    const map = {
-      'Font Size':s.fontSizeLabel,'Tamaño de fuente':s.fontSizeLabel,
-      'Playback Volume':s.volLabel,'Volumen de reproducción':s.volLabel,
-      'Mic Sensitivity':s.micLabel,'Sensibilidad del micrófono':s.micLabel,
-      'Language & AI Model':s.langLabel,'Idioma y modelo de IA':s.langLabel,
-      'Reset to Defaults':s.resetLabel,'Restablecer valores':s.resetLabel,
-      'Credits':s.creditsLabel,'Créditos':s.creditsLabel,
-    };
-    const v = map[el.textContent.trim()]; if (v) el.textContent = v;
-  });
-  document.querySelectorAll('.setting-desc').forEach(el => {
-    const map = {
-      'Makes all text bigger or smaller':s.fontSizeDesc,'Hace el texto más grande o más pequeño':s.fontSizeDesc,
-      'How loud the translated audio plays':s.volDesc,'Qué tan alto suena el audio traducido':s.volDesc,
-      'How strongly the waveform reacts':s.micDesc,'Qué tan fuerte reacciona la forma de onda':s.micDesc,
-      'Switches translation language and loads the matching AI model on the server':s.langDesc,
-      'Cambia el idioma de traducción y carga el modelo de IA correspondiente en el servidor':s.langDesc,
-      'Restore all settings to original values':s.resetDesc,'Restaurar todos los ajustes originales':s.resetDesc,
-      'The team and tech behind SignFuture':s.creditsDesc,'El equipo y la tecnología detrás de SignFuture':s.creditsDesc,
-    };
-    const v = map[el.textContent.trim()]; if (v) el.textContent = v;
-  });
-  const resetBtn = document.querySelector('[onclick="resetSettings()"]'); if (resetBtn) resetBtn.textContent = s.resetBtn;
-
-  // Mic test
-  const mtTitle = document.querySelector('.mic-test-title'); if (mtTitle) mtTitle.textContent = s.micTestTitle;
-  const mtDesc = document.querySelector('.mic-test-desc'); if (mtDesc) mtDesc.innerHTML = s.micTestDesc;
-  T('mic-test-start', s.micTestStart); T('mic-test-stop', s.micTestStop);
-  const mtStatus = document.getElementById('mic-test-status');
-  if (mtStatus && (mtStatus.textContent.includes('Ready')||mtStatus.textContent.includes('Listo'))) mtStatus.textContent = s.micTestStatus;
-  const mtSpPh = document.getElementById('mic-speech-out');
-  if (mtSpPh && mtSpPh.classList.contains('ph')) mtSpPh.textContent = s.micSpeechPh;
-  document.querySelectorAll('.mic-meter-label').forEach(el => {
-    const t = el.textContent.trim();
-    if (t.includes('Input Level')||t.includes('Nivel de entrada')) el.textContent = s.micLevelLbl;
-    if (t.includes('Waveform')||t.includes('Forma de onda')) el.textContent = s.micWaveLbl;
-  });
-  const mtHearLbl = document.querySelector('.mic-speech-label'); if (mtHearLbl) mtHearLbl.textContent = s.micHearLbl;
-  const mtHint = document.getElementById('mic-db-hint');
-  if (mtHint && (mtHint.textContent.includes('Start')||mtHint.textContent.includes('Inicia'))) mtHint.textContent = s.micHint;
-
-  // Nav labels
-  const navMap = {
-    home:'Home', s2a:isEs?'Seña→Audio':'Sign→Audio',
-    a2s:isEs?'Audio→Seña':'Audio→Sign', t2s:isEs?'Texto→Seña':'Text→Sign',
-    s2t:isEs?'Seña→Texto':'Sign→Text', learn:isEs?'Aprender':'Learn',
-    feedback:isEs?'Mejorar':'Feedback', settings:isEs?'Ajustes':'Settings'
-  };
-  document.querySelectorAll('.nav-item').forEach(btn => {
-    const lbl = btn.querySelector('.nav-label');
-    if (lbl && navMap[btn.dataset.view]) lbl.textContent = navMap[btn.dataset.view];
-  });
-
-  _activeLang = lang;
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-// ── switchLang: update UI + call server to hot-swap model ─────────────────────
-async function switchLang(lang) {
-  if (lang === _activeLang) return;
+function _modelSummary(d) {
+  if (!d) return {ok: false, text: 'Server unreachable'};
+  if (!d.model_ready) return {ok: false, text: 'Model not loaded' + (d.model_error ? ' — ' + d.model_error : '')};
+  const tuned = d.model && (d.model.keypoints === 'kp_finetuned.pt' || d.model.mediapipe === 'mp_finetuned.pt');
+  const mp = d.model && d.model.mediapipe ? ' · I3D + MediaPipe' : '';
+  return {ok: true, text: `ASL · ${d.model_labels.length} words · ${tuned ? 'fine-tuned' : 'original'} model${mp} · ${(d.model.device || '').toUpperCase()}`};
+}
 
-  // Show switching overlay
-  const overlay = document.getElementById('lang-switching');
-  const msg     = document.getElementById('lang-switching-msg');
-  msg.textContent = `Switching to ${LANG_META[lang]?.label || lang}…`;
-  overlay.classList.add('show');
-
-  try {
-    const r = await fetch('/switch-language', {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify({ lang }),
-    });
-    const d = await r.json();
-
-    if (!r.ok) {
-      msg.textContent = '❌ ' + (d.error || 'Switch failed');
-      setTimeout(() => overlay.classList.remove('show'), 2200);
-      return;
-    }
-
-    // Update UI
-    _applyLangUI(lang);
-
-    if (!d.model_ready) {
-      msg.textContent = `⚠ ${LANG_META[lang]?.label} loaded — model not trained yet`;
-      setTimeout(() => overlay.classList.remove('show'), 2800);
-    } else {
-      msg.textContent = `✅ ${LANG_META[lang]?.label} — ${d.model_labels?.length || 0} signs ready`;
-      setTimeout(() => overlay.classList.remove('show'), 1600);
-    }
-
-    // Refresh language tab if open
-    if (document.getElementById('dt-lang')?.classList.contains('active')) {
-      langTabRefresh();
-    }
-
-  } catch(e) {
-    msg.textContent = '❌ Server unreachable: ' + e.message;
-    setTimeout(() => overlay.classList.remove('show'), 2500);
+// Fetch /health and update everything that shows model state. Returns the JSON or null.
+async function refreshHealth() {
+  let d = null;
+  try { d = await fetch('/health').then(r => r.json()); } catch(_) {}
+  if (d && d.model_labels) modelWords = d.model_labels.slice().sort();
+  const s = _modelSummary(d);
+  const txt = document.getElementById('settings-model-text');
+  if (txt) {
+    txt.textContent = s.text;
+    txt.parentElement.className = 'lang-model-pill ' + (s.ok ? 'lmp-asl' : 'lmp-off');
   }
+  const dl = document.getElementById('train-words');
+  if (dl) dl.innerHTML = modelWords.map(w => `<option value="${esc(w)}">`).join('');
+  const auto = document.getElementById('auto-note');
+  if (auto && d) auto.textContent = d.auto_retrain_after
+    ? `It also starts by itself after ${d.auto_retrain_after} new recordings.` : '';
+  return d;
 }
 
-// Keep old setLang as alias in case anything calls it
-function setLang(lang) {
-  switchLang(lang === 'es' ? 'lse' : 'asl');
-}
-
-// ── Train language sub-tab ────────────────────────────────────────────────────
-function setTrainLang(lang) {
-  _trainLang = lang;
-  const m = LANG_META[lang];
-  ['asl','lse'].forEach(l => {
-    const el = document.getElementById('tst-' + l);
-    if (!el) return;
-    el.className = 'dev-subtab' + (l === lang ? (' active-' + l) : '');
-  });
-  const pill = document.getElementById('train-lang-pill');
-  if (pill) {
-    pill.className = 'lang-model-pill ' + m.pill;
-    pill.querySelector('.lmp-dot').className = 'lmp-dot ' + m.dot;
-    document.getElementById('train-lang-text').textContent = m.label;
-  }
-  // Reload sample counts for the selected training language
-  trainLoadSamplesFor(lang);
-}
-
-// ═══════════════════════════════════════════════════════════════════════════════
-// LANGUAGE DEV TAB
-// ═══════════════════════════════════════════════════════════════════════════════
-
-async function langTabRefresh() {
-  try {
-    const r = await fetch('/health');
-    const d = await r.json();
-
-    const activeLang = d.active_lang || 'asl';
-    _applyLangUI(activeLang);
-
-    // Update ASL row
-    const aslReady   = d.asl_ready;
-    const aslLabels  = activeLang === 'asl' ? (d.model_labels || []) : [];
-    const aslActive  = activeLang === 'asl';
-    _setLangRow('asl', aslReady, aslActive,
-      aslReady ? (aslLabels.length ? `${aslLabels.length} signs loaded` : 'Trained, loading…')
-               : 'Not trained — run dataset_download.py');
-
-    // Update LSE row
-    const lseReady   = d.lse_ready;
-    const lseLabels  = activeLang === 'lse' ? (d.model_labels || []) : [];
-    const lseActive  = activeLang === 'lse';
-    _setLangRow('lse', lseReady, lseActive,
-      lseReady ? (lseLabels.length ? `${lseLabels.length} signs loaded` : 'Trained, loading…')
-               : 'Not trained — run dataset_download.py');
-
-    // Load sample counts for both languages
-    const [aslSamples, lseSamples] = await Promise.all([
-      fetch('/samples?lang=asl').then(r => r.json()).catch(() => ({})),
-      fetch('/samples?lang=lse').then(r => r.json()).catch(() => ({})),
-    ]);
-    _renderSampleGrid('lang-asl-samples', aslSamples);
-    _renderSampleGrid('lang-lse-samples', lseSamples);
-
-  } catch(e) {
-    ['asl','lse'].forEach(l => {
-      _setLangRow(l, false, false, 'Server unreachable');
-    });
-  }
-}
-
-function _setLangRow(lang, ready, active, sub) {
-  const badge = document.getElementById('lang-' + lang + '-badge');
-  const subEl = document.getElementById('lang-' + lang + '-sub');
-  const btn   = document.getElementById('lang-' + lang + '-btn');
-  if (!badge) return;
-  if (active) {
-    badge.className = 'model-badge mb-active';
-    badge.textContent = '● Active';
-  } else if (ready) {
-    badge.className = 'model-badge mb-ready';
-    badge.textContent = '✓ Ready';
-  } else {
-    badge.className = 'model-badge mb-missing';
-    badge.textContent = '✗ Not trained';
-  }
-  if (subEl) subEl.textContent = sub;
-  if (btn)   btn.disabled = active;
-}
-
-function _renderSampleGrid(elId, counts) {
+function _renderSampleGrid(elId, counts, deletable) {
   const el = document.getElementById(elId);
   if (!el) return;
   const entries = Object.entries(counts || {});
   if (!entries.length) {
-    el.innerHTML = '<span style="font-size:13px;color:rgba(255,255,255,.4);">No samples yet</span>';
+    el.innerHTML = '<span style="font-size:13px;color:rgba(255,255,255,.4);">No recordings yet</span>';
     return;
   }
   el.innerHTML = entries.map(([label, count]) =>
-    `<div class="sign-pill has-data">
-      <span>${label}</span>
-      <span class="sign-pill-count">${count}</span>
-    </div>`
-  ).join('');
+    `<div class="sign-pill has-data"><span>${esc(label)}</span><span class="sign-pill-count">${count}</span>` +
+    (deletable ? `<button class="del-btn" data-label="${esc(label)}" title="Delete">✕</button>` : '') +
+    `</div>`).join('');
+  if (deletable) el.querySelectorAll('.del-btn').forEach(b => { b.onclick = () => trainDeleteLabel(b.dataset.label); });
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// ═══════════════════════════════════════════════════════════════════════════════
-// PATCH devTab to include 'lang'
+// DEV PANEL TABS
 // ═══════════════════════════════════════════════════════════════════════════════
 function devTab(tab) {
-  ['diag','lang','train'].forEach(t => {
+  ['diag','ai','train'].forEach(t => {
     document.getElementById('dt-'+t)?.classList.toggle('active', t===tab);
     const body = document.getElementById('db-'+t);
     if (body) body.style.display = t===tab ? 'flex' : 'none';
   });
-  if (tab === 'lang') langTabRefresh();
-  if (tab === 'train') trainLoadSamples();
+  if (tab === 'ai') modelTabRefresh();
+  if (tab === 'train') {
+    trainLoadSamples();
+    refreshHealth().then(d => { if (d && d.training && d.training.state === 'running') _watchTraining(); });
+  }
+}
+
+async function modelTabRefresh() {
+  const d = await refreshHealth();
+  const s = _modelSummary(d);
+  const badge = document.getElementById('model-badge');
+  badge.className = 'model-badge ' + (s.ok ? 'mb-ready' : 'mb-missing');
+  badge.textContent = s.ok ? '✓ Ready' : '✗ Not ready';
+  document.getElementById('model-sub').textContent = s.text;
+  _renderSampleGrid('model-samples', d ? d.samples : {}, false);
+  document.getElementById('model-pending').textContent = d
+    ? `${d.pending} recording${d.pending === 1 ? '' : 's'} not used for fine-tuning yet` +
+      (d.auto_retrain_after ? ` · fine-tunes by itself at ${d.auto_retrain_after}` : '')
+    : '';
+  document.getElementById('model-words').innerHTML =
+    modelWords.map(w => `<span class="sign-pill">${esc(w)}</span>`).join('') ||
+    '<span style="font-size:13px;color:rgba(255,255,255,.4);">—</span>';
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// PATCH trainLoadSamples to be language-aware
+// TRAIN TAB — record chosen words, fine-tune
 // ═══════════════════════════════════════════════════════════════════════════════
 async function trainLoadSamples() {
-  trainLoadSamplesFor(_trainLang);
-}
-
-async function trainLoadSamplesFor(lang) {
   try {
-    const r = await fetch('/samples?lang=' + lang);
-    const d = await r.json();
-    const grid = document.getElementById('sample-grid');
-    if (!grid) return;
-    const entries = Object.entries(d);
-    if (!entries.length) {
-      grid.innerHTML = '<span style="font-size:13px;color:rgba(255,255,255,.4);">No data collected yet for ' + (LANG_META[lang]?.label || lang) + '.</span>';
-      return;
-    }
-    grid.innerHTML = entries.map(([label, count]) =>
-      `<div class="sign-pill has-data">
-        <span>${label}</span>
-        <span class="sign-pill-count">${count} frames</span>
-        <button class="del-btn" onclick="trainDeleteLabel('${label}')" title="Delete">✕</button>
-      </div>`
-    ).join('');
+    const d = await fetch('/samples').then(r => r.json());
+    _renderSampleGrid('sample-grid', d, true);
   } catch(e) {
     const grid = document.getElementById('sample-grid');
     if (grid) grid.innerHTML = '<span style="color:var(--rose);font-size:13px;">Could not load — server offline?</span>';
@@ -1717,121 +1164,84 @@ async function trainLoadSamplesFor(lang) {
 }
 
 async function trainDeleteLabel(label) {
-  if (!confirm(`Delete all "${label}" samples for ${LANG_META[_trainLang]?.label || _trainLang}?`)) return;
+  if (!confirm(`Delete all "${label}" recordings?`)) return;
   await fetch('/delete-label', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ label, lang: _trainLang }),
-  });
-  trainLoadSamplesFor(_trainLang);
+    body: JSON.stringify({ label }),
+  }).catch(() => {});
+  trainLoadSamples();
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-// PATCH recStop to send lang header
-// ═══════════════════════════════════════════════════════════════════════════════
 async function recStop() {
+  const startBtn = document.getElementById('rec-start-btn'), stopBtn = document.getElementById('rec-stop-btn');
   if (!trainRec || trainRec.state === 'inactive') {
-    document.getElementById('rec-start-btn').disabled = false;
-    document.getElementById('rec-stop-btn').disabled  = true;
-    if (trainStream) { trainStream.getTracks().forEach(t=>t.stop()); trainStream = null; }
+    startBtn.disabled = false; stopBtn.disabled = true;
+    stopStream(trainStream); trainStream = null;
     document.getElementById('train-vid').srcObject = null;
     return;
   }
-
   const label = document.getElementById('train-label').value.trim().toLowerCase();
-  document.getElementById('rec-status').textContent = '⏳ Stopping and sending to server…';
-
-  await new Promise(res => { trainRec.onstop = res; try { trainRec.stop(); } catch(_) { res(); } });
-  if (trainStream) { trainStream.getTracks().forEach(t=>t.stop()); trainStream = null; }
+  setStatus('rec-status', '⏳ Stopping and sending to server…');
+  await safeStop(trainRec);
+  stopStream(trainStream); trainStream = null;
   document.getElementById('train-vid').srcObject = null;
-  document.getElementById('rec-start-btn').disabled = false;
-  document.getElementById('rec-stop-btn').disabled  = true;
+  startBtn.disabled = false; stopBtn.disabled = true;
 
-  if (!trainBuf.length) {
-    document.getElementById('rec-status').textContent = '⚠️ No data captured.';
-    return;
-  }
-
-  const blob = new Blob(trainBuf, { type: trainBuf[0].type });
-  const langLabel = LANG_META[_trainLang]?.label || _trainLang;
-  document.getElementById('rec-status').textContent =
-    `📤 Sending ${(blob.size/1024).toFixed(0)} KB to server (${langLabel})…`;
-
+  if (!trainBuf.length) { setStatus('rec-status', '⚠️ No data captured.'); return; }
+  const blob = new Blob(trainBuf, { type: trainBuf[0].type }); trainBuf = [];
+  setStatus('rec-status', `📤 Sending ${(blob.size/1024).toFixed(0)} KB — extracting keypoints…`);
   try {
-    const r = await fetch('/collect-video', {
-      method:  'POST',
-      headers: {
-        'Content-Type':  'application/octet-stream',
-        'X-Sign-Label':  label,
-        'X-Sign-Lang':   _trainLang,
-      },
+    const d = await apiFetch('/collect-video', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/octet-stream', 'X-Sign-Label': label },
       body: blob,
     });
-    const d = await r.json();
-    if (r.ok) {
-      document.getElementById('rec-status').textContent =
-        `✅ Saved ${d.stored} frames for "${label}" (${langLabel}) — ` +
-        `total: ${(d.counts||{})[label] || d.stored}`;
-      trainLoadSamplesFor(_trainLang);
-    } else {
-      document.getElementById('rec-status').textContent = '❌ ' + (d.error || 'Server error');
-    }
+    setStatus('rec-status', `✅ Saved "${label}" — ${d.total} recording${d.total === 1 ? '' : 's'} of this word` +
+      (d.retrain_started ? ' · fine-tuning started' : ''));
+    trainLoadSamples();
+    if (d.retrain_started) _watchTraining();
   } catch(e) {
-    document.getElementById('rec-status').textContent = '❌ Upload failed: ' + e.message;
+    setStatus('rec-status', '❌ ' + e.message);
   }
-  trainBuf = [];
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-// PATCH trainStart to target _trainLang
-// ═══════════════════════════════════════════════════════════════════════════════
 async function trainStart() {
   const btn = document.getElementById('train-btn');
-  btn.disabled    = true;
-  btn.textContent = '⏳ Training…';
-  document.getElementById('train-msg').textContent = 'Starting…';
+  btn.disabled = true; btn.textContent = '⏳ Fine-tuning…';
+  setStatus('train-msg', 'Starting…');
   document.getElementById('train-bar').style.width = '2%';
-
-  const langLabel = LANG_META[_trainLang]?.label || _trainLang;
-
   try {
-    const r = await fetch('/train', {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify({ lang: _trainLang }),
-    });
-    const d = await r.json();
-    if (!r.ok) {
-      document.getElementById('train-msg').textContent = '❌ ' + (d.error || 'Error');
-      btn.disabled = false; btn.textContent = '🧠 Train on My Recordings';
+    await apiFetch('/train', { method: 'POST' });
+  } catch(e) {
+    if (e.status !== 409) {   // 409 = already running: just follow it
+      setStatus('train-msg', '❌ ' + e.message);
+      btn.disabled = false; btn.textContent = '🧠 Fine-tune on Recordings';
       return;
     }
-  } catch(e) {
-    document.getElementById('train-msg').textContent = '❌ ' + e.message;
-    btn.disabled = false; btn.textContent = '🧠 Train on My Recordings';
-    return;
   }
+  _watchTraining();
+}
 
+function _watchTraining() {
+  const btn = document.getElementById('train-btn');
+  btn.disabled = true; btn.textContent = '⏳ Fine-tuning…';
   clearInterval(_trainPollInterval);
   _trainPollInterval = setInterval(async () => {
     try {
-      const r = await fetch('/train-status'); const d = await r.json();
+      const d = await fetch('/train-status').then(r => r.json());
       document.getElementById('train-bar').style.width = (d.pct || 0) + '%';
-      document.getElementById('train-msg').textContent = d.msg || '…';
-      if (d.state === 'done' || d.state === 'error') {
+      setStatus('train-msg', d.msg || '…');
+      if (d.state !== 'running') {
         clearInterval(_trainPollInterval);
-        btn.disabled    = false;
-        btn.textContent = '🧠 Train Again';
-        if (d.state === 'done') {
-          trainLoadSamplesFor(_trainLang);
-          langTabRefresh();
-        }
+        btn.disabled = false; btn.textContent = '🧠 Fine-tune Again';
+        refreshHealth();
       }
     } catch(_) {}
-  }, 800);
+  }, 1000);
 }
 
-// ── DIAGNOSTICS HELPERS ──────────────────────────────────────────────────────
+// ── DIAGNOSTICS ──────────────────────────────────────────────────────────────
 function diagSet(id, status, detail) {
   const cls = {ok:'diag-ok',fail:'diag-fail',warn:'diag-warn',run:'diag-run',skip:'diag-skip'};
   const lbl = {ok:'✓ OK',fail:'✗ FAIL',warn:'⚠ WARN',run:'Running…',skip:'—'};
@@ -1841,11 +1251,7 @@ function diagSet(id, status, detail) {
   if (detail !== undefined) document.getElementById('dd-'+id).textContent = detail;
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-// PATCH diagRunAll — dual model rows
-// ═══════════════════════════════════════════════════════════════════════════════
-const testWord = 'blood'; // known word in ASL dict for diagnostics
-let _trainPollInterval = null;
+const testWord = 'hello'; // a word with a clip, for the round-trip test
 async function diagRunAll() {
   const btn = document.getElementById('diag-run-btn');
   btn.disabled    = true;
@@ -1853,40 +1259,21 @@ async function diagRunAll() {
   document.getElementById('diag-summary').textContent = 'Running tests…';
   let passed = 0, total = 0;
 
-  // 1. Server health — checks both models
-  total += 3; // health + asl model + lse model
+  // 1. Server health + model
+  total += 2;
   diagSet('health','run','Contacting server…');
-  diagSet('model-asl','run','Checking…');
-  diagSet('model-lse','run','Checking…');
-  try {
-    const r = await fetch('/health'); const d = await r.json();
-    diagSet('health','ok',
-      `Active: ${(d.active_lang||'?').toUpperCase()} | Clips: ${d.clips_count} | TTS: ${d.tts}`);
+  diagSet('model','run','Checking…');
+  const d = await refreshHealth();
+  if (d) {
+    const recs = Object.values(d.samples || {}).reduce((a, b) => a + b, 0);
+    diagSet('health','ok', `Clips: ${d.clips_count} | TTS: ${d.tts ? 'yes' : 'no'} | Recordings: ${recs}`);
     passed++;
-
-    if (d.asl_ready) {
-      diagSet('model-asl','ok',
-        d.active_lang === 'asl' && d.model_labels?.length
-          ? `Active — ${d.model_labels.length} signs`
-          : 'Trained (not active)');
-      passed++;
-    } else {
-      diagSet('model-asl','warn','Not trained — run dataset_download.py');
-    }
-
-    if (d.lse_ready) {
-      diagSet('model-lse','ok',
-        d.active_lang === 'lse' && d.model_labels?.length
-          ? `Active — ${d.model_labels.length} signs`
-          : 'Trained (not active)');
-      passed++;
-    } else {
-      diagSet('model-lse','warn','Not trained — run dataset_download.py');
-    }
-  } catch(e) {
-    diagSet('health','fail','Cannot reach server: ' + e.message);
-    diagSet('model-asl','skip','Server unreachable');
-    diagSet('model-lse','skip','Server unreachable');
+    const s = _modelSummary(d);
+    if (s.ok) { diagSet('model','ok', s.text); passed++; }
+    else diagSet('model','fail', s.text);
+  } else {
+    diagSet('health','fail','Cannot reach server');
+    diagSet('model','skip','Server unreachable');
   }
 
   // 2. Clip delivery
@@ -1936,11 +1323,11 @@ async function diagRunAll() {
       method: 'POST', headers: {'Content-Type':'application/json'},
       body: JSON.stringify({text: testWord})
     });
-    const d = await r.json();
-    if (r.ok && d.clips) {
-      diagSet('a2s','ok', `${d.clips.length} clip(s) in ${Date.now()-t0}ms`); passed++;
+    const j = await r.json();
+    if (r.ok && j.clips) {
+      diagSet('a2s','ok', `${j.clips.length} clip(s) in ${Date.now()-t0}ms`); passed++;
     } else {
-      diagSet('a2s','warn', d.error || 'No clips matched');
+      diagSet('a2s','warn', j.error || 'No clips matched');
     }
   } catch(e) { diagSet('a2s','fail', e.message); }
 
@@ -1951,24 +1338,8 @@ async function diagRunAll() {
     `${emoji} ${passed}/${total} tests passed`;
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-// On app load — sync UI with server's active language
-// ═══════════════════════════════════════════════════════════════════════════════
-window.addEventListener('DOMContentLoaded', async () => {
-  try {
-    const r = await fetch('/health');
-    const d = await r.json();
-    const lang = d.active_lang || 'asl';
-    _applyLangUI(lang);
-    // Default train tab to same language as active model
-    setTrainLang(lang);
-  } catch(_) {
-    // Server offline — default to ASL UI
-    _applyLangUI('asl');
-  }
-});
-
-
+// On app load — fetch model state and the word list
+window.addEventListener('DOMContentLoaded', () => { refreshHealth(); });
 
 // ═══════════════════════════════
 // ERROR MODAL
@@ -2029,11 +1400,13 @@ async function apiFetch(endpoint, opts = {}) {
   const ct = r.headers.get('content-type') || '';
   if (ct.includes('application/json')) {
     const j = await r.json();
-    if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+    if (!r.ok) { const e = new Error(j.error || `HTTP ${r.status}`); e.status = r.status; e.data = j; throw e; }
     return j;
   }
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  return await r.blob();
+  if (!r.ok) { const e = new Error(`HTTP ${r.status}`); e.status = r.status; throw e; }
+  const b = await r.blob();
+  b.headers = r.headers;   // e.g. X-Sign-Text on /sign-to-audio
+  return b;
 }
 
 // ── clip queue player ─────────────────────────────────────────────────────────
@@ -2170,7 +1543,7 @@ async function s2aStart() {
   document.getElementById('s2a-audio').classList.remove('show');
   document.getElementById('s2a-start').disabled=true;
   document.getElementById('s2a-stop').disabled=false;
-  try { s2aStream = await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},frameRate:{ideal:15}},audio:true}); }
+  try { s2aStream = await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},frameRate:{ideal:30}},audio:true}); }
   catch(e) {
     resetUI('s2a-start','s2a-stop');
     const m = permErr(e,true);
@@ -2179,7 +1552,7 @@ async function s2aStart() {
     return;
   }
   document.getElementById('s2a-vid').srcObject = s2aStream;
-  s2aRec = new MediaRecorder(s2aStream, {mimeType: getMime(true), videoBitsPerSecond: 500000});
+  s2aRec = new MediaRecorder(s2aStream, {mimeType: getMime(true), videoBitsPerSecond: 1000000});
   s2aRec.ondataavailable = e => { if(e.data&&e.data.size>0) s2aBuf.push(e.data); };
   s2aRec.start(100);
   document.getElementById('s2a-rec').classList.add('on');
@@ -2201,17 +1574,19 @@ async function s2aStop() {
   setStatus('s2a-status','📤 Sending '+( blob.size/1024).toFixed(1)+' KB…');
   try {
     const mp3Blob = await apiFetch('/sign-to-audio', {method:'POST', body:blob, headers:{'Content-Type':'application/octet-stream'}});
+    const word = mp3Blob.headers ? mp3Blob.headers.get('X-Sign-Text') : '';
+    const conf = mp3Blob.headers ? parseFloat(mp3Blob.headers.get('X-Sign-Confidence') || '0') : 0;
     const p = document.getElementById('s2a-player');
+    if (p.src) URL.revokeObjectURL(p.src);
     p.src = URL.createObjectURL(mp3Blob);
     p.volume = appSettings.volume;
     document.getElementById('s2a-audio').classList.add('show');
     p.play();
-    setStatus('s2a-status','✅ Audio received — playing.');
+    setStatus('s2a-status', word ? `✅ "${word}" (${Math.round(conf*100)}%) — playing.` : '✅ Audio received — playing.');
   } catch(err) {
     setStatus('s2a-status','❌ '+err.message);
-    const notTrained = err.message && (err.message.includes("hasn't been trained") || err.message.includes('503'));
-    if (notTrained) {
-      showError({icon:'🧠', title:'Model Not Trained', msg:'The sign recognition model hasn\'t been trained yet. Use Dev Panel → Train tab to record signs and train, or press "Download Dataset & Train" for automatic setup.', retryFn:null});
+    if (err.status === 503) {
+      showError({icon:'🧠', title:'Model Not Loaded', msg: err.message, retryFn:null});
     } else {
       showError({icon:'🤟',title:'Sign Not Recognised',msg:err.message,retryFn:s2aStart,retryLabel:'↻ Record Again'});
     }
@@ -2257,13 +1632,13 @@ async function a2sStart() {
 
   const wl = document.getElementById('a2s-wave-lbl');
   wl.textContent='Listening…'; wl.classList.add('on');
-  setStatus('a2s-status','🎙️ Speak now — say: blood, help, water…');
+  setStatus('a2s-status','🎙️ Speak now — say: hello, thank you, water…');
 
   a2sRecog = new SR();
   // continuous=true prevents mobile browsers from auto-stopping before a result fires
   a2sRecog.continuous = true;
   a2sRecog.interimResults = false;
-  a2sRecog.lang = (LANG_META[_activeLang] || LANG_META['asl']).sr;
+  a2sRecog.lang = SR_LANG;
   a2sRecog.maxAlternatives = 1;
 
   a2sRecog.onresult = async (ev) => {
@@ -2299,7 +1674,7 @@ async function a2sStart() {
       const msg = err.message || '';
       const noClip = msg.toLowerCase().includes('no sign') || msg.includes('404');
       if (noClip) {
-        setStatus('a2s-status','⚠️ No sign clip for "' + transcript + '". Try: blood, help, water, yes, no.');
+        setStatus('a2s-status','⚠️ No sign clip for "' + transcript + '". Try: hello, thank you, water, help.');
         showError({icon:'🤷',title:'Word Not In Dictionary',msg:'No sign clip found for "' + transcript + '". Try a simpler word.',retryFn:a2sStart,retryLabel:'↻ Try Again'});
       } else {
         setStatus('a2s-status','❌ '+msg);
@@ -2391,7 +1766,7 @@ async function s2tStart() {
   s2tBuf=[];
   document.getElementById('s2t-start').disabled=true;
   document.getElementById('s2t-stop').disabled=false;
-  try { s2tStream = await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},frameRate:{ideal:15}},audio:false}); }
+  try { s2tStream = await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},frameRate:{ideal:30}},audio:false}); }
   catch(e) {
     resetUI('s2t-start','s2t-stop');
     const m = permErr(e,true);
@@ -2400,7 +1775,7 @@ async function s2tStart() {
     return;
   }
   document.getElementById('s2t-vid').srcObject = s2tStream;
-  s2tRec = new MediaRecorder(s2tStream, {mimeType: getMime(true), videoBitsPerSecond: 500000});
+  s2tRec = new MediaRecorder(s2tStream, {mimeType: getMime(true), videoBitsPerSecond: 1000000});
   s2tRec.ondataavailable = e => { if(e.data&&e.data.size>0) s2tBuf.push(e.data); };
   s2tRec.start(100);
   document.getElementById('s2t-rec').classList.add('on');
@@ -2419,17 +1794,20 @@ async function s2tStop() {
   try {
     const data = await apiFetch('/sign-to-text', {method:'POST', body:blob, headers:{'Content-Type':'application/octet-stream'}});
     const o = document.getElementById('s2t-out');
-    o.textContent = data.text; o.classList.remove('ph');
+    o.textContent = o.classList.contains('ph') ? data.text : o.textContent + ' ' + data.text;
+    o.classList.remove('ph');
     const pct = data.confidence ? Math.round(data.confidence * 100) : null;
     const confStr = pct !== null ? ` (${pct}% confidence)` : '';
-    setStatus('s2t-status','✅ Recognised: "'+data.text+'"'+confStr);
+    const alts = (data.top || []).slice(1, 3).map(([w, p]) => `${w} ${Math.round(p*100)}%`).join(', ');
+    setStatus('s2t-status','✅ Recognised: "'+data.text+'"'+confStr + (alts ? ' · also: ' + alts : ''));
     // Store session_id so feedback buttons (correct/wrong) can reference this prediction
     document.getElementById('s2t-stop').dataset.sessionId = data.session_id || '';
   } catch(err) {
-    const notTrained = err.message && (err.message.includes("hasn't been trained") || err.message.includes("not_trained") || err.message.includes('503'));
-    if (notTrained) {
-      setStatus('s2t-status','⚠️ Model not trained yet.');
-      showError({icon:'🧠', title:'Model Not Trained', msg:'The sign recognition model hasn\'t been trained yet. Use Dev Panel → Train tab to record signs and train, or press "Download Dataset & Train" for automatic setup.', retryFn:null});
+    if (err.status === 503) {
+      setStatus('s2t-status','⚠️ Model not loaded.');
+      showError({icon:'🧠', title:'Model Not Loaded', msg: err.message, retryFn:null});
+    } else if (err.data && err.data.guess) {
+      setStatus('s2t-status','🤔 ' + err.message);   // low confidence: no modal, just try again
     } else {
       setStatus('s2t-status','❌ '+err.message);
       showError({icon:'📝',title:'Recognition Failed',msg:err.message,retryFn:s2tStart,retryLabel:'↻ Try Again'});
@@ -2464,7 +1842,7 @@ async function micTestStart() {
   micTestStopLevel = runLevel(an, document.getElementById('mic-bar-fill'), document.getElementById('mic-db-val'), document.getElementById('mic-db-hint'), ()=>appSettings.micSensitivity);
   const SR = window.SpeechRecognition || window['webkitSpeechRecognition'];
   if (SR) {
-    micTestRecog = new SR(); micTestRecog.continuous=true; micTestRecog.interimResults=true; micTestRecog.lang=(LANG_META[_activeLang]||LANG_META['asl']).sr;
+    micTestRecog = new SR(); micTestRecog.continuous=true; micTestRecog.interimResults=true; micTestRecog.lang=SR_LANG;
     let final='';
     micTestRecog.onresult = ev => {
       let interim='';
@@ -2508,48 +1886,6 @@ function devOpen() {
   trainLoadSamples();
 }
 
-// ── DATASET DOWNLOAD + TRAIN ─────────────────────────────────────────────────
-
-let _preparePoll = null;
-
-async function prepareStart() {
-  const btn = document.getElementById('prepare-btn');
-  btn.disabled = true;
-  btn.textContent = '⏳ Running…';
-  document.getElementById('prepare-msg').textContent = 'Contacting server…';
-  document.getElementById('prepare-bar').style.width = '1%';
-
-  try {
-    const r = await fetch('/prepare', {method: 'POST'});
-    const d = await r.json();
-    if (!r.ok) {
-      document.getElementById('prepare-msg').textContent = '❌ ' + (d.error || 'Server error');
-      btn.disabled = false; btn.textContent = '⬇ Download Dataset & Train';
-      return;
-    }
-  } catch(e) {
-    document.getElementById('prepare-msg').textContent = '❌ ' + e.message;
-    btn.disabled = false; btn.textContent = '⬇ Download Dataset & Train';
-    return;
-  }
-
-  clearInterval(_preparePoll);
-  _preparePoll = setInterval(async () => {
-    try {
-      const r = await fetch('/prepare-status');
-      const d = await r.json();
-      document.getElementById('prepare-bar').style.width = (d.pct || 0) + '%';
-      document.getElementById('prepare-msg').textContent = d.msg || '…';
-      if (d.state === 'done' || d.state === 'error') {
-        clearInterval(_preparePoll);
-        btn.disabled = false;
-        btn.textContent = d.state === 'done' ? '✅ Done — run again?' : '↻ Retry';
-        if (d.state === 'done') trainLoadSamples();
-      }
-    } catch(_) {}
-  }, 1200);
-}
-
 function devClose() {
   document.getElementById('dev-panel').classList.remove('open');
   document.getElementById('dev-fab').style.display = 'flex';
@@ -2558,21 +1894,26 @@ function devClose() {
 
 // ── DATA COLLECTION ─────────────────────────────────────────────────────────
 
-let trainStream=null, trainRec=null, trainBuf=[], trainFrameCount=0;
+let trainStream=null, trainRec=null, trainBuf=[];
 
 async function recStart() {
   const label = document.getElementById('train-label').value.trim().toLowerCase();
-  if (!label) { alert('Enter a sign label first (e.g. "hello").'); return; }
+  if (!modelWords.length) await refreshHealth();
+  if (!modelWords.includes(label)) {
+    setStatus('rec-status', label ? `⚠️ "${label}" is not one of the words the model knows — pick one from the list.`
+                                  : '⚠️ Pick a word first (e.g. "hello").');
+    return;
+  }
 
-  trainBuf = []; trainFrameCount = 0;
+  trainBuf = [];
   document.getElementById('rec-fill').style.width = '0%';
-  document.getElementById('rec-count').textContent = `0 frames captured`;
+  document.getElementById('rec-count').textContent = '0.0 s';
   document.getElementById('rec-start-btn').disabled = true;
   document.getElementById('rec-stop-btn').disabled = false;
   document.getElementById('rec-status').textContent = `🔴 Recording "${label}" — perform the sign clearly and repeatedly…`;
 
   try {
-    trainStream = await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},frameRate:{ideal:15}},audio:false});
+    trainStream = await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},frameRate:{ideal:30}},audio:false});
   } catch(e) {
     document.getElementById('rec-status').textContent = '❌ Camera blocked: ' + e.message;
     document.getElementById('rec-start-btn').disabled = false;
@@ -2581,25 +1922,21 @@ async function recStart() {
   }
 
   document.getElementById('train-vid').srcObject = trainStream;
-  const mime = ['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
-  trainRec = new MediaRecorder(trainStream, {mimeType: mime});
+  trainRec = new MediaRecorder(trainStream, {mimeType: getMime(true), videoBitsPerSecond: 1000000});
   trainRec.ondataavailable = e => { if(e.data&&e.data.size>0) trainBuf.push(e.data); };
 
-  // Count frames via requestAnimationFrame as a proxy for recording progress
-  let frameRaf;
-  const countFrames = () => {
-    if (trainRec && trainRec.state !== 'inactive') {
-      trainFrameCount++;
-      const pct = Math.min(100, (trainFrameCount / 300) * 100);
-      document.getElementById('rec-fill').style.width = pct + '%';
-      document.getElementById('rec-count').textContent = `${trainFrameCount} frames captured`;
-      frameRaf = requestAnimationFrame(countFrames);
-    }
+  // Progress bar shows elapsed time; the server only uses the first 10 s anyway
+  const t0 = Date.now();
+  const tick = () => {
+    if (!trainRec || trainRec.state === 'inactive') return;
+    const s = (Date.now() - t0) / 1000;
+    document.getElementById('rec-fill').style.width = Math.min(100, s * 10) + '%';
+    document.getElementById('rec-count').textContent = s.toFixed(1) + ' s';
+    if (s >= 10) { recStop(); return; }
+    requestAnimationFrame(tick);
   };
-  frameRaf = requestAnimationFrame(countFrames);
-
-  trainRec.onstop = () => cancelAnimationFrame(frameRaf);
   trainRec.start(100);
+  requestAnimationFrame(tick);
 }
 
 // CURSOR
@@ -2607,7 +1944,7 @@ async function recStart() {
 const cur=document.getElementById('cur'), curR=document.getElementById('curR');
 let mx=0,my=0,rx=0,ry=0;
 document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
-(function tick(){
+if (matchMedia('(pointer:fine)').matches) (function tick(){
   cur.style.cssText=`left:${mx}px;top:${my}px;`;
   rx+=(mx-rx)*.1; ry+=(my-ry)*.1;
   curR.style.cssText=`left:${rx}px;top:${ry}px;`;
@@ -2646,7 +1983,7 @@ async function learnInit() {
   grid.innerHTML = '<span style="padding:0 4px;font-size:13px;color:rgba(255,255,255,.4);">Loading signs…</span>';
 
   try {
-    const lang = _activeLang || 'asl';
+    const lang = 'asl';
 
     // Get model labels and all learnable signs in parallel
     const [healthData, signsData] = await Promise.all([
@@ -2787,7 +2124,7 @@ async function learnStartRec() {
   _learnHideResult();
 
   try {
-    learnStream = await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},frameRate:{ideal:15}},audio:false});
+    learnStream = await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},frameRate:{ideal:30}},audio:false});
   } catch(e) {
     document.getElementById('learn-start-btn').disabled = false;
     document.getElementById('learn-stop-btn').disabled = true;
@@ -2797,7 +2134,7 @@ async function learnStartRec() {
 
   document.getElementById('learn-cam-vid').srcObject = learnStream;
   document.getElementById('learn-rec-pill').classList.add('on');
-  learnRec = new MediaRecorder(learnStream, {mimeType: getMime(true), videoBitsPerSecond: 500000});
+  learnRec = new MediaRecorder(learnStream, {mimeType: getMime(true), videoBitsPerSecond: 1000000});
   learnRec.ondataavailable = e => { if (e.data && e.data.size > 0) learnBuf.push(e.data); };
   learnRec.start(100);
   setStatus('learn-status', '🔴 Recording — hold the sign clearly for 2–3 seconds.');
@@ -2833,22 +2170,11 @@ async function learnStopRec() {
     const target   = learnQueue[learnQueueIdx].label.toLowerCase();
     const got      = (data.text || '').toLowerCase();
     const conf     = data.confidence || 0;
-    const sid      = data.session_id || null;
     const passed   = got === target && conf >= LEARN_PASS_THRESHOLD;
 
+    // Practice attempts are not sent as training data: a learner's wrong attempt
+    // labelled with the target word would teach the model the wrong sign.
     _learnShowResult(passed, got, conf, target);
-
-    // Always send feedback so the model learns from every attempt
-    if (sid) {
-      const feedbackBody = passed
-        ? {session_id: sid, correct: true}
-        : {session_id: sid, correct: false, label: target};
-      fetch('/feedback', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(feedbackBody)
-      }).catch(() => {}); // fire-and-forget, don't block the UI
-    }
 
     if (passed) {
       learnStreak++;
@@ -2873,17 +2199,20 @@ async function learnStopRec() {
 
   } catch(err) {
     learnStreak = 0;
-    const notTrained = err.message && (err.message.includes('503') || err.message.includes('not_trained'));
-    if (notTrained) {
-      setStatus('learn-status', '⚠️ Model not trained yet — go to Dev Panel to train first.');
+    if (err.status === 503) {
+      setStatus('learn-status', '⚠️ The AI model is not loaded on the server.');
+      document.getElementById('learn-start-btn').disabled = false;
     } else {
-      // Likely no hand detected (422) or server error — count as a miss and retry
-      _learnShowResult(false, null, 0, learnQueue[learnQueueIdx].label);
+      // Low confidence (422 with a guess), no hands, or a server error — a miss; retry
+      const g = err.data || {};
+      _learnShowResult(false, g.guess || null, g.confidence || 0, learnQueue[learnQueueIdx].label);
       setTimeout(() => {
         _learnHideResult();
         learnReplayDemo();
         document.getElementById('learn-start-btn').disabled = false;
-        setStatus('learn-status', 'Make sure your hand is clearly visible. Try again.');
+        setStatus('learn-status', err.data && err.data.guess
+          ? 'Not clear enough — watch the clip and try again.'
+          : 'Make sure your hands are clearly visible. Try again.');
       }, 2500);
     }
   }
@@ -2959,7 +2288,7 @@ function learnRestart() {
 // AI FEEDBACK — standalone camera → AI guess → confirm/correct → train
 // ═══════════════════════════════════════════════════════════════════════════════
 let fbStream = null, fbRec = null, fbBuf = [], fbBlob = null;
-let fbSessionId = null, fbPredicted = '', fbConf = 0, fbLabels = [];
+let fbSessionId = null, fbPredicted = '', fbConf = 0, fbTop = [], fbModelDown = false;
 
 function _fbScreens(record, result, done) {
   document.getElementById('fb-record-screen').style.display  = record ? '' : 'none';
@@ -2974,7 +2303,7 @@ async function fbStart() {
   setStatus('fb-status', '🔴 Recording — hold the sign clearly for 2–3 seconds.');
   try {
     fbStream = await navigator.mediaDevices.getUserMedia({
-      video: {width:{ideal:640}, height:{ideal:480}, frameRate:{ideal:15}},
+      video: {width:{ideal:640}, height:{ideal:480}, frameRate:{ideal:30}},
       audio: false
     });
   } catch(e) {
@@ -2985,7 +2314,7 @@ async function fbStart() {
   }
   document.getElementById('fb-vid').srcObject = fbStream;
   document.getElementById('fb-rec-pill').classList.add('on');
-  fbRec = new MediaRecorder(fbStream, {mimeType: getMime(true), videoBitsPerSecond: 500000});
+  fbRec = new MediaRecorder(fbStream, {mimeType: getMime(true), videoBitsPerSecond: 1000000});
   fbRec.ondataavailable = e => { if (e.data && e.data.size > 0) fbBuf.push(e.data); };
   fbRec.start(100);
 }
@@ -3003,61 +2332,72 @@ async function fbStop() {
     setStatus('fb-status', '⚠️ Nothing recorded. Press Start and try again.');
     return;
   }
-
-  // Keep the blob — we need it if we fall back to /collect-video
   fbBlob = new Blob(fbBuf, {type: fbBuf[0].type}); fbBuf = [];
-  fbSessionId = null; fbPredicted = ''; fbConf = 0;
+  fbSessionId = null; fbPredicted = ''; fbConf = 0; fbTop = []; fbModelDown = false;
+  if (!modelWords.length) await refreshHealth();
 
-  // Always pre-load labels so the correction grid is ready
-  if (!fbLabels.length) {
-    try {
-      const h = await fetch('/health').then(r => r.json());
-      fbLabels = (h.model_labels || []).sort();
-    } catch(_) {}
-  }
-
-  // Try to get an AI guess — but ALWAYS show the result screen regardless
+  let note = '';
   try {
-    const data = await apiFetch('/sign-to-text', {
+    _fbTake(await apiFetch('/sign-to-text', {
       method: 'POST', body: fbBlob,
       headers: {'Content-Type': 'application/octet-stream'}
-    });
-    fbSessionId = data.session_id || null;
-    fbPredicted = data.text || '';
-    fbConf      = data.confidence || 0;
-  } catch(_) {
-    // Model not trained, nothing recognised, or server error — that's fine,
-    // we'll still let the user pick a label and store via /collect-video
+    }));
+  } catch(err) {
+    if (err.data && err.data.session_id) { _fbTake(err.data); note = 'Not sure · '; }  // low confidence
+    else { note = err.message; fbModelDown = err.status === 503; }                     // no hands / no model
   }
 
-  // Show result screen — with or without a recognised sign
+  // The recording can be stored if the server kept its keypoints (a session), or —
+  // when the model is down — by sending the video again to /collect-video.
+  const canStore = !!fbSessionId || fbModelDown;
   document.getElementById('fb-pred-word').textContent = fbPredicted || '(not recognised)';
-  document.getElementById('fb-pred-conf').textContent = fbConf ? Math.round(fbConf*100) + '% confidence' : 'No sign detected — pick a label below to train';
+  const alts = fbTop.slice(1, 3).map(([w, p]) => `${w} ${Math.round(p*100)}%`).join(', ');
+  document.getElementById('fb-pred-conf').textContent = fbPredicted
+    ? note + Math.round(fbConf*100) + '% confidence' + (alts ? ' · also: ' + alts : '')
+    : note;
+  document.getElementById('fb-question').textContent = fbPredicted ? 'Was the AI correct?'
+    : canStore ? 'Which sign was it?' : 'Nothing to learn from — make sure your hands are in view.';
   document.getElementById('fb-yn-area').style.display = fbPredicted ? '' : 'none';
-  document.getElementById('fb-correction-area').style.display = fbPredicted ? 'none' : '';
+  document.getElementById('fb-correction-area').style.display = (!fbPredicted && canStore) ? '' : 'none';
+  document.getElementById('fb-noresult-area').style.display = (!fbPredicted && !canStore) ? '' : 'none';
   _fbScreens(false, true, false);
-
-  // If nothing recognised, pre-populate the correction grid immediately
-  if (!fbPredicted) _fbBuildCorrectionGrid();
+  if (!fbPredicted && canStore) _fbBuildCorrectionGrid();
 }
 
-async function fbConfirmYes() {
+function _fbTake(d) {
+  fbSessionId = d.session_id || null;
+  fbPredicted = d.guess || d.text || '';
+  fbConf      = d.confidence || 0;
+  fbTop       = d.top || [];
+}
+
+function fbConfirmYes() {
+  _fbSend(fbSessionId ? {session_id: fbSessionId, correct: true} : null, fbPredicted);
+}
+
+function fbSubmitCorrection(label) {
+  _fbSend(fbSessionId ? {session_id: fbSessionId, correct: false, label} : null, label);
+}
+
+// Store the recording once: via its session, or (model down) by re-sending the video.
+async function _fbSend(body, label) {
   _fbScreens(false, false, true);
-  document.getElementById('fb-done-icon').textContent = '✅';
-  document.getElementById('fb-done-title').textContent = '✅ Trained on "' + fbPredicted + '"';
-  document.getElementById('fb-done-note').textContent = 'Model is retraining in background';
-  document.getElementById('fb-done-note').dataset.custom = '1';
-  if (fbSessionId) {
-    // We have a session — use /feedback (most efficient, stores both I3D + MLP)
-    fetch('/feedback', {method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({session_id: fbSessionId, correct: true})
-    }).catch(()=>{});
-  } else if (fbBlob && fbPredicted) {
-    // No session but we have the raw video and a label — use /collect-video
-    fetch('/collect-video', {method:'POST',
-      headers: {'Content-Type':'application/octet-stream', 'X-Sign-Label': fbPredicted, 'X-Sign-Lang': _activeLang},
-      body: fbBlob
-    }).catch(()=>{});
+  const icon = document.getElementById('fb-done-icon'), title = document.getElementById('fb-done-title');
+  const note = document.getElementById('fb-done-note');
+  icon.textContent = '⏳'; title.textContent = 'Saving "' + label + '"…'; note.textContent = '';
+  note.dataset.custom = '1';
+  try {
+    const d = body
+      ? await apiFetch('/feedback', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)})
+      : await apiFetch('/collect-video', {method:'POST',
+          headers: {'Content-Type':'application/octet-stream', 'X-Sign-Label': label}, body: fbBlob});
+    icon.textContent = '✅'; title.textContent = 'Saved as "' + label + '"';
+    note.textContent = d.retrain_started
+      ? 'Fine-tuning started — the AI will use it when done'
+      : `${d.pending} recording${d.pending === 1 ? '' : 's'} waiting for fine-tuning (Dev Panel → Train)`;
+  } catch(e) {
+    icon.textContent = '⚠️'; title.textContent = 'Not saved';
+    note.textContent = e.message;
   }
   fbSessionId = null; fbBlob = null;
 }
@@ -3068,39 +2408,25 @@ function fbShowCorrection() {
   _fbBuildCorrectionGrid();
 }
 
+// The AI's other guesses first (highlighted), then every word it knows.
 function _fbBuildCorrectionGrid() {
   const grid = document.getElementById('fb-correction-grid');
   grid.innerHTML = '';
-  if (!fbLabels.length) {
-    // No model yet — show a text input so user can type a new label
-    grid.innerHTML = `
-      <div style="grid-column:1/-1;display:flex;flex-direction:column;gap:8px;">
-        <div style="font-size:13px;color:rgba(255,255,255,.55);">No trained signs yet. Type a label to create one:</div>
-        <input class="dev-input" id="fb-new-label" placeholder="e.g. blood, pain, hello…" style="font-size:15px;">
-        <button class="btn btn-violet" onclick="fbSubmitNewLabel()">💾 Save as this label</button>
-      </div>`;
+  if (!modelWords.length) {
+    grid.innerHTML = '<div style="grid-column:1/-1;font-size:13px;color:rgba(255,255,255,.55);">Word list unavailable — is the server running?</div>';
     return;
   }
-  fbLabels.forEach(lbl => {
+  const guesses = fbTop.map(([w]) => w).filter(w => w !== fbPredicted).slice(0, 3);
+  const add = (w, hi) => {
     const btn = document.createElement('button');
     btn.className = 'fb-correction-btn';
-    btn.textContent = lbl;
-    btn.onclick = () => fbSubmitCorrection(lbl);
+    if (hi) btn.style.borderColor = 'rgba(196,170,255,.75)';
+    btn.textContent = w;
+    btn.onclick = () => fbSubmitCorrection(w);
     grid.appendChild(btn);
-  });
-  // Also add a text input for a brand-new label not yet in the model
-  const newRow = document.createElement('div');
-  newRow.style.cssText = 'grid-column:1/-1;display:flex;gap:8px;margin-top:4px;';
-  newRow.innerHTML = `<input class="dev-input" id="fb-new-label" placeholder="New label…" style="flex:1;font-size:13px;">
-    <button class="fb-correction-btn" style="white-space:nowrap;" onclick="fbSubmitNewLabel()">+ Add</button>`;
-  grid.appendChild(newRow);
-}
-
-async function fbSubmitNewLabel() {
-  const input = document.getElementById('fb-new-label');
-  const label = (input ? input.value.trim().toLowerCase() : '');
-  if (!label) { if (input) input.focus(); return; }
-  await fbSubmitCorrection(label);
+  };
+  guesses.forEach(w => add(w, true));
+  modelWords.filter(w => !guesses.includes(w)).forEach(w => add(w, false));
 }
 
 function fbHideCorrection() {
@@ -3108,33 +2434,9 @@ function fbHideCorrection() {
   document.getElementById('fb-yn-area').style.display = '';
 }
 
-async function fbSubmitCorrection(correctLabel) {
-  _fbScreens(false, false, true);
-  document.getElementById('fb-done-icon').textContent = '✅';
-  document.getElementById('fb-done-title').textContent = '✅ Saved as "' + correctLabel + '"';
-  document.getElementById('fb-done-note').textContent = 'The AI will be better next time';
-  document.getElementById('fb-done-note').dataset.custom = '1';
-
-  if (fbSessionId) {
-    // Has a session (AI made a guess) — use /feedback for best data quality
-    fetch('/feedback', {method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({session_id: fbSessionId, correct: false, label: correctLabel})
-    }).catch(()=>{});
-  }
-  // Always also send raw video via /collect-video so data is stored
-  // even when there was no session (model not trained, nothing recognised, new label)
-  if (fbBlob) {
-    fetch('/collect-video', {method:'POST',
-      headers: {'Content-Type':'application/octet-stream', 'X-Sign-Label': correctLabel, 'X-Sign-Lang': _activeLang},
-      body: fbBlob
-    }).catch(()=>{});
-  }
-  fbSessionId = null; fbBlob = null;
-}
-
 function fbRecordAgain() {
   stopStream(fbStream); fbStream = null; fbBuf = []; fbBlob = null;
-  fbSessionId = null; fbPredicted = ''; fbConf = 0;
+  fbSessionId = null; fbPredicted = ''; fbConf = 0; fbTop = []; fbModelDown = false;
   document.getElementById('fb-done-note').dataset.custom = '';
   document.getElementById('fb-start-btn').disabled = false;
   document.getElementById('fb-stop-btn').disabled  = true;
@@ -3145,33 +2447,6 @@ function fbRecordAgain() {
 // Feedback init is triggered from nav() directly (see nav function above)
 
 </script>
-
-<!-- LANG PICKER OVERLAY -->
-<div class="lang-picker-overlay" id="lang-picker-overlay" onclick="closeLangPickerIfBg(event)">
-  <div id="lang-picker">
-    <div class="lang-picker-title">Choose Sign Language</div>
-    <div class="lang-picker-sub">All tools will switch to your selected language</div>
-    <div class="lang-picker-grid">
-      <div class="lang-picker-option" id="lpo-asl" onclick="setLang('asl')">
-        <span class="lang-picker-flag">🇺🇸</span>
-        <div class="lang-picker-info">
-          <div class="lang-picker-name">ASL — American Sign Language</div>
-          <div class="lang-picker-desc">Used in the United States &amp; Canada</div>
-        </div>
-        <span class="lang-picker-check" id="lpc-asl"></span>
-      </div>
-      <div class="lang-picker-option" id="lpo-lse" onclick="setLang('lse')">
-        <span class="lang-picker-flag">🇪🇸</span>
-        <div class="lang-picker-info">
-          <div class="lang-picker-name">LSE — Lengua de Signos Española</div>
-          <div class="lang-picker-desc">Used in Spain</div>
-        </div>
-        <span class="lang-picker-check" id="lpc-lse"></span>
-      </div>
-    </div>
-    <button class="lang-picker-cancel" onclick="closeLangPicker()">Cancel</button>
-  </div>
-</div>
 
 <script>
 /* ═══════════════ THEME ═══════════════ */
@@ -3193,112 +2468,10 @@ function _updateThemeBtn(){
   btn.textContent = document.body.classList.contains('light') ? '☀️' : '🌙';
 }
 
-/* ═══════════════ LANGUAGE PICKER ═══════════════ */
-function openLangPicker(){
-  document.getElementById('lang-picker-overlay').classList.add('show');
-  _updateLangPickerUI();
+/* ═══════════════ PWA ═══════════════ */
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
 }
-function closeLangPicker(){
-  document.getElementById('lang-picker-overlay').classList.remove('show');
-}
-function closeLangPickerIfBg(e){
-  if(e.target === document.getElementById('lang-picker-overlay')) closeLangPicker();
-}
-function _updateLangPickerUI(){
-  const lang = typeof _activeLang !== 'undefined' ? _activeLang : (localStorage.getItem('sf_lang') || 'asl');
-  ['asl','lse'].forEach(l => {
-    const opt = document.getElementById('lpo-'+l);
-    const chk = document.getElementById('lpc-'+l);
-    if(!opt) return;
-    opt.classList.remove('active-asl','active-lse');
-    chk.textContent = '';
-    if(l === lang){ opt.classList.add('active-'+l); chk.textContent = '✅'; }
-  });
-}
-
-function setLang(lang){
-  // Call the existing switchLang function if it exists, otherwise set directly
-  if(typeof switchLang === 'function'){
-    closeLangPicker();
-    switchLang(lang);
-  } else {
-    if(typeof _activeLang !== 'undefined') _activeLang = lang;
-    localStorage.setItem('sf_lang', lang);
-    _updateLangPickerUI();
-    closeLangPicker();
-    applyTranslations(lang);
-  }
-}
-
-/* ═══════════════ TRANSLATIONS ═══════════════ */
-const TRANSLATIONS = {
-  asl: {
-    hero_sub: 'Choose a translation mode to get started.',
-    card_s2a_title: 'Sign → Audio',
-    card_s2a_desc: 'Record signing, receive spoken audio',
-    card_a2s_title: 'Audio → Sign',
-    card_a2s_desc: 'Speak into mic, see sign language video',
-    card_t2s_title: 'Text → Sign',
-    card_t2s_desc: 'Type a message, watch it get signed',
-    card_s2t_title: 'Sign → Text',
-    card_s2t_desc: 'Sign on camera, receive a transcription',
-    card_learn_title: 'Learn Sign Language',
-    card_learn_desc: 'Practise signs with AI feedback',
-    card_fb_title: 'AI Feedback',
-    card_fb_desc: 'Record a sign — AI guesses, you train it',
-    settings_sub: 'Language · Font size · Volume · Mic test',
-    eyebrow: 'Real-time translation',
-    lang_badge: '🇺🇸 ASL',
-  },
-  lse: {
-    hero_sub: 'Elige un modo de traducción para comenzar.',
-    card_s2a_title: 'Seña → Audio',
-    card_s2a_desc: 'Graba tu lengua de signos, recibe audio',
-    card_a2s_title: 'Audio → Seña',
-    card_a2s_desc: 'Habla por el micrófono, ve el vídeo de LSE',
-    card_t2s_title: 'Texto → Seña',
-    card_t2s_desc: 'Escribe un mensaje, míralo en signos',
-    card_s2t_title: 'Seña → Texto',
-    card_s2t_desc: 'Firma ante la cámara, recibe transcripción',
-    card_learn_title: 'Aprende Lengua de Signos',
-    card_learn_desc: 'Practica signos con retroalimentación IA',
-    card_fb_title: 'Retroalimentación IA',
-    card_fb_desc: 'Graba un signo — la IA adivina, tú la entrenas',
-    settings_sub: 'Idioma · Tamaño · Volumen · Test de micro',
-    eyebrow: 'Traducción en tiempo real',
-    lang_badge: '🇪🇸 LSE',
-  }
-};
-
-function applyTranslations(lang){
-  const t = TRANSLATIONS[lang] || TRANSLATIONS['asl'];
-  const set = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = val; };
-  const setTxt = (sel, val) => { const el = document.querySelector(sel); if(el) el.textContent = val; };
-
-  // Hero
-  setTxt('.hero-sub', t.hero_sub);
-  setTxt('.hero-eyebrow .eyebrow-dot + *', null); // handled below
-  const eyebrow = document.querySelector('.hero-eyebrow');
-  if(eyebrow){
-    const dot = eyebrow.querySelector('.eyebrow-dot');
-    eyebrow.textContent = ' ' + t.eyebrow;
-    if(dot){ eyebrow.prepend(dot); }
-  }
-
-  // Lang badge in topbar (if present)
-  const langBadgeBtn = document.getElementById('lang-picker-btn');
-  if(langBadgeBtn) langBadgeBtn.setAttribute('title', t.lang_badge);
-
-  // Update lang picker active state
-  _updateLangPickerUI();
-}
-
-// Apply on load
-(function(){
-  const lang = localStorage.getItem('sf_lang') || 'asl';
-  // Defer so the rest of the page JS can initialise first
-  setTimeout(() => applyTranslations(lang), 80);
-})();
 </script>
 </body>
 </html>

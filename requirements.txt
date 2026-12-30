@@ -1,0 +1,8 @@
+# torch comes from the system (Arch: python-pytorch-cuda); run.sh makes the venv
+# with --system-site-packages. On other systems: pip install torch as well.
+flask>=3.0
+flask-cors>=4.0
+gtts>=2.5
+mediapipe==1.1.1        # same version the training keypoints were extracted with
+opencv-python-headless>=4.10
+numpy>=2.0

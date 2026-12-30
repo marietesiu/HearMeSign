@@ -1,8 +1,9 @@
 // sw.js — SignFuture service worker
-// Minimal: makes the app installable as a PWA on iOS/Android.
-// Does NOT cache API responses (video clips, model inference) — those always go to network.
+// Makes the app installable as a PWA on iOS/Android. The app shell is fetched from the
+// network first (so updates show up immediately) and only falls back to the cache when
+// offline. API calls and clips are never intercepted.
 
-const CACHE   = 'signfuture-v1';
+const CACHE   = 'signfuture-v2';
 const SHELL   = ['/', '/manifest.json', '/icon.png'];
 
 self.addEventListener('install', e => {
@@ -22,16 +23,17 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
-  // Never intercept API calls, clips, or non-GET requests
-  const url = e.request.url;
   if (e.request.method !== 'GET') return;
-  if (url.includes('/clips/') || url.includes('/health') ||
-      url.includes('/sign-to') || url.includes('/audio-to') ||
-      url.includes('/text-to') || url.includes('/learn-check') ||
-      url.includes('/train')   || url.includes('/samples') ||
-      url.includes('/feedback')|| url.includes('/prepare')) return;
+  const path = new URL(e.request.url).pathname;
+  if (!SHELL.includes(path)) return;   // API, clips, fonts: straight to the network
 
   e.respondWith(
-    caches.match(e.request).then(cached => cached || fetch(e.request))
+    fetch(e.request)
+      .then(r => {
+        const copy = r.clone();
+        caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+        return r;
+      })
+      .catch(() => caches.match(e.request))
   );
 });

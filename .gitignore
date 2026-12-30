@@ -1,0 +1,7 @@
+key.pem
+cert.pem
+training_data/
+__pycache__/
+models/*_backup*
+models/*_finetuned.pt
+asl_clips/

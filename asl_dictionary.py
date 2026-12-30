@@ -1,35 +1,21 @@
-"""asl_dictionary.py — Sign clip dictionaries for ASL and LSE.
+"""asl_dictionary.py — which sign clip to play for an English word or phrase.
 
-LSE GRAMMAR NOTES (critical — LSE ≠ Spanish word order)
-═══════════════════════════════════════════════════════════
+Keys   = normalised English (lowercase; text_processing.py maps variants onto these).
+Values = mp4 filename inside asl_clips/.
 
-1. TOPIC-COMMENT structure, not Subject-Verb-Object
-   Spanish: "Me duele la garganta"
-   LSE:      GARGANTA  DOLOR  YO
-
-2. QUESTION WORDS go at the END, not the beginning
-   Spanish: "¿Dónde te duele?"
-   LSE:      DOLOR  DÓNDE
-   text_processing.py reorders question words to the end automatically.
-
-3. NO ARTICLES — el/la/los/las/un/una are NOT signed in LSE
-   They are listed in matcher.IGNORABLE and silently dropped.
-
-4. NEGATION — NO comes AFTER the verb (not coded here, handled by text flow)
-
-5. TIME MARKERS come FIRST (before topic and comment)
-
-6. PRONOUNS are dropped when clear from context; kept only for emphasis
-
-7. INFLECTED verb forms ("duele", "tengo", "tienes" etc.) are normalised
-   to infinitives in text_processing.SPANISH_NORMALIZATIONS before lookup,
-   because LSE uses base/citation forms of verbs without inflection.
+Two groups:
+  MEDICAL_DICT — the ENT / clinical signs the team recorded.
+  VOCAB_DICT   — the 99 words the recognition model knows. Clips the team didn't record
+                 are the clearest held-out example of that word from the training
+                 datasets (ASL Citizen), cropped to the signer.
 """
+import os
+import sys
 
-# ── ASL (English) — mirrors LSE_DICT signs in English ────────────────────────
-# Keys   = normalised spoken English (lowercase).
-# Values = mp4 filename inside asl_clips/ folder.
-ASL_DICT = {
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "asl_ai"))
+from vocab import CLASSES  # noqa: E402
+
+MEDICAL_DICT = {
     # ── ENT body parts ────────────────────────────────────────────────────────
     "ear":          "ear.mp4",
     "nose":         "nose.mp4",
@@ -47,16 +33,16 @@ ASL_DICT = {
     "dizzy":        "dizzy.mp4",
     "tinnitus":     "tinnitus.mp4",
     "blood":        "blood.mp4",
+    "inflammation": "inflamation.mp4",
     "infection":    "infection.mp4",
     "swelling":     "swelling.mp4",
-    "mucus":        "mucus.mp4",
-    "voice":        "voice.mp4",
 
     # ── Clinical actions ──────────────────────────────────────────────────────
     "breathe":      "breathe.mp4",
     "swallow":      "swallow.mp4",
     "look":         "look.mp4",
-    "turn":         "turn.mp4",
+    "turn":         "roatate.mp4",
+    "rotate":       "roatate.mp4",
 
     # ── Basic daily verbs ─────────────────────────────────────────────────────
     "eat":          "eat.mp4",
@@ -66,44 +52,7 @@ ASL_DICT = {
     "sit":          "sit.mp4",
 }
 
-# ── LSE (Spanish) — ENT clinical focus ───────────────────────────────────────
-# Keys   = normalised spoken Spanish (accents stripped, lowercase).
-# Values = mp4 filename inside lse_clips/ folder.
-# 34 signs total: body parts + symptoms + clinical actions + basic verbs.
-LSE_DICT = {
-    # ── ENT body parts ────────────────────────────────────────────────────────
-    "oreja":    "oreja.mp4",
-    "oido":     "oido.mp4",
-    "nariz":    "nariz.mp4",
-    "garganta": "garganta.mp4",
-    "boca":     "boca.mp4",
-    "lengua":   "lengua.mp4",
-    "dientes":  "dientes.mp4",
-    "cabeza":   "cabeza.mp4",
-    "cuello":   "cuello.mp4",
+VOCAB_DICT = {c.lower(): c.lower().replace(" ", "_") + ".mp4" for c in CLASSES}
+VOCAB_DICT["food"] = "eat.mp4"  # EAT and FOOD are the same sign
 
-    # ── ENT symptoms ──────────────────────────────────────────────────────────
-    "dolor":        "dolor.mp4",
-    "tos":          "tos.mp4",
-    "fiebre":       "fiebre.mp4",
-    "mareo":        "mareo.mp4",
-    "zumbido":      "zumbido.mp4",
-    "sangre":       "sangre.mp4",
-    "infeccion":    "infeccion.mp4",
-    "hinchazon":    "hinchazon.mp4",
-    "moco":         "moco.mp4",
-    "voz":          "voz.mp4",
-
-    # ── Clinical actions ──────────────────────────────────────────────────────
-    "respirar": "respirar.mp4",
-    "tragar":   "tragar.mp4",
-    "mirar":    "mirar.mp4",
-    "girar":    "girar.mp4",
-
-    # ── Basic daily verbs ─────────────────────────────────────────────────────
-    "comer":    "comer.mp4",
-    "beber":    "beber.mp4",
-    "dormir":   "dormir.mp4",
-    "caminar":  "caminar.mp4",
-    "sentar":   "sentar.mp4",
-}
+ASL_DICT = {**VOCAB_DICT, **MEDICAL_DICT}
