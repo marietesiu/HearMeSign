@@ -4,4 +4,5 @@ training_data/
 __pycache__/
 models/*_backup*
 models/*_finetuned.pt
-asl_clips/
+asl_clips/*
+!asl_clips/README.md
